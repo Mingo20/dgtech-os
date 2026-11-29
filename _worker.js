@@ -4,7 +4,7 @@
    - todo lo demas se sirve desde los archivos estaticos del proyecto. */
 
 const ORIGEN = 'https://tienda-v33.domingoguerra688.workers.dev';
-const PAGES = 'https://tienda-dgtech.pages.dev';
+const PAGES = 'https://os-dgtech.pages.dev';
 
 const APPS_NUEVAS = [
   {
