@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#eef1f6">
+<title>Escritorio · DGTech OS</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  html,body{height:100%}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--canvas);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+  .wrap{min-height:100dvh;display:flex;flex-direction:column}
+
+  /* ---------- barra superior ---------- */
+  .top{position:sticky;top:0;z-index:30;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(246,246,248,.86);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--line)}
+  .search{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 13px;box-shadow:0 1px 2px rgba(11,15,20,.04)}
+  .search svg{flex:0 0 auto;color:var(--muted)}
+  .search input{border:0;outline:0;background:none;font:500 15px var(--font);width:100%;color:var(--ink)}
+  .search input::placeholder{color:#9aa3ae}
+
+  /* ---------- móvil ---------- */
+  .desk{flex:1;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 10px}
+  @media(min-width:430px){.grid{grid-template-columns:repeat(5,1fr)}}
+  .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;font-family:var(--font);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .tile .box{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;background:#fff;overflow:hidden;box-shadow:0 6px 18px rgba(11,15,20,.10);transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+  .tile .box img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+  .tile .box .emo{font-size:30px;line-height:1}
+  .tile .nm{font-size:11.5px;line-height:1.2;text-align:center;max-width:74px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .tile:active .box{transform:scale(.92)}
+  .tile.drag{opacity:.35}
+  .tile.over .box{transform:scale(1.12);box-shadow:0 0 0 3px var(--brand),0 10px 24px rgba(18,57,94,.22)}
+  .ghost{position:fixed;z-index:999;pointer-events:none;width:62px;height:62px;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(11,15,20,.28);transform:translate(-50%,-50%) scale(1.06);opacity:.95}
+  .ghost img{width:100%;height:100%;object-fit:cover}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13.5px;padding:26px 0}
+
+  /* carpeta */
+  .folder .box{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;padding:5px;background:#fff}
+  .folder .box img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+  .folder .box .cell{background:#eef1f6;border-radius:7px}
+
+  /* ---------- panel de carpeta ---------- */
+  .fsheet{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;justify-content:center;background:rgba(11,15,20,.34);backdrop-filter:blur(3px)}
+  .fsheet.on{display:flex}
+  .fsheet .card{width:100%;max-width:520px;max-height:86dvh;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:26px 26px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));animation:up .32s var(--ease)}
+  @keyframes up{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
+  .fsheet h3{margin:0 0 12px;font-size:17px;letter-spacing:-.02em}
+  .fname{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:600 15px var(--font);color:var(--ink);margin-bottom:16px;outline:0}
+  .fname:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(18,57,94,.10)}
+  .fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;margin-bottom:18px}
+  .fsheet .acts{display:flex;gap:10px}
+  .fsheet .acts button{flex:1;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;font:600 13.5px var(--font);color:var(--ink);cursor:pointer}
+  .fsheet .acts .primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+  /* ---------- PC ---------- */
+  .pc{display:none}
+  @media(min-width:901px){
+    .desk,.tabbar{display:none !important}
+    .pc{display:flex;flex:1;gap:26px;padding:26px 30px 30px;min-height:calc(100dvh - 74px);box-sizing:border-box;
+        background:
+          radial-gradient(1200px 600px at 12% -10%,#dfe9f6 0%,rgba(223,233,246,0) 60%),
+          radial-gradient(900px 500px at 92% 8%,#e7e2f7 0%,rgba(231,226,247,0) 55%),
+          linear-gradient(180deg,#f7f9fc 0%,#eef1f6 100%)}
+    .pc-main{flex:1;min-width:0}
+    .pc-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+    .pc-clock{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1}
+    .pc-date{color:var(--muted);font-size:13.5px;margin-top:6px;text-transform:capitalize}
+    .pc-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;color:var(--brand)}
+    .pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:26px 14px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:26px;box-shadow:0 18px 50px rgba(11,15,20,.06)}
+    .pc .tile .box{width:76px;height:76px;border-radius:22px}
+    .pc .tile .nm{font-size:12.5px;max-width:100px}
+    .pc-side{width:270px;flex:0 0 270px;display:flex;flex-direction:column;gap:14px}
+    .panel{background:rgba(255,255,255,.74);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.85);border-radius:22px;padding:16px;box-shadow:0 14px 38px rgba(11,15,20,.06)}
+    .panel h4{margin:0 0 11px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+    .rec{display:flex;align-items:center;gap:11px;padding:8px;border-radius:13px;text-decoration:none;color:var(--ink);transition:background .2s}
+    .rec:hover{background:#fff}
+    .rec img,.rec .emo{width:34px;height:34px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:#eef1f6;font-size:17px}
+    .rec span{font-size:13px;font-weight:560;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pc-dock{display:flex;justify-content:center;margin-top:auto;padding-top:22px}
+    .pc-dock .inner{display:flex;gap:8px;background:rgba(255,255,255,.72);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:10px 12px;box-shadow:0 16px 40px rgba(11,15,20,.12)}
+    .pc-dock a{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;color:var(--muted);font-size:10.5px;padding:6px 10px;border-radius:14px;transition:background .2s,color .2s}
+    .pc-dock a:hover{background:#fff;color:var(--brand)}
+    .pc-dock a.on{color:var(--brand);background:#fff}
+    .pc-dock svg{width:21px;height:21px}
+  }
+  .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));background:rgba(11,15,20,.86);color:#fff;font-size:12px;padding:9px 14px;border-radius:999px;z-index:150;opacity:0;transition:opacity .3s;pointer-events:none;max-width:88%;text-align:center}
+  .hint.on{opacity:1}
+
+  /* ---------- v3: fondo, retroceso y barra ---------- */
+  :root{--bg-default:
+      radial-gradient(760px 420px at 88% -12%, rgba(18,57,94,.07), transparent 62%),
+      radial-gradient(620px 380px at 8% 4%, rgba(18,57,94,.045), transparent 60%),
+      linear-gradient(180deg,#ffffff 0%,#fbfcfe 55%,#f6f8fb 100%)}
+  body{background-image:var(--bg-default)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
+  body.has-bg{background-image:var(--bg-img)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
+  body.has-bg::before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(8,16,40,.18));pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1}
+  .top{display:flex;align-items:center;gap:10px;background:rgba(246,248,252,.62);border-bottom:1px solid rgba(255,255,255,.5)}
+  .top .search{flex:1;min-width:0;background:rgba(255,255,255,.82)}
+  .back{flex:none;width:44px;height:44px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.88);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(11,15,20,.05);transition:transform .2s var(--ease)}
+  .back:active{transform:scale(.92)}
+  .tile .nm{text-shadow:0 1px 2px rgba(255,255,255,.55)}
+  body.has-bg .tile .nm{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+  .desk{position:relative;-webkit-touch-callout:none}
+  .desk.pressing::after{content:'';position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid rgba(18,57,94,.55);animation:ring 2s linear forwards;pointer-events:none}
+  @keyframes ring{from{transform:scale(.4);opacity:.9}to{transform:scale(1.25);opacity:0}}
+  .fsheet .bgp{margin:-4px 0 14px;color:var(--muted);font-size:13.5px}
+  .bgprev{height:130px;border-radius:18px;margin-bottom:16px;border:1px solid var(--line);background:var(--bg-default) center/cover}
+  .fsheet .acts.col{flex-direction:column}
+  .tabbar a.active{color:var(--brand)}
+  @media (min-width:900px),(orientation:landscape) and (min-width:700px){.tabbar{display:none !important}.desk{display:none !important}}
+  body{animation:pageIn .38s cubic-bezier(.22,1,.36,1) both}
+  body.page-out{opacity:0;transform:scale(.995);transition:opacity .17s ease,transform .17s ease}
+  @keyframes pageIn{from{opacity:0;transform:scale(1.004)}to{opacity:1;transform:none}}
+@view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s; }
+
+  /* ---------- Botón de opciones y su menú ---------- */
+  .top{display:flex;align-items:center;gap:10px}
+  .top .search{flex:1}
+  .more{flex:none;width:46px;height:46px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--ink);
+    display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(11,15,20,.05);
+    transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s var(--ease)}
+  .more:active{transform:scale(.95)}
+  @media(hover:hover){.more:hover{background:#f7f9fc;box-shadow:0 8px 20px -12px rgba(11,15,20,.5)}}
+
+  .menu-card{max-width:440px;transform:translateY(18px) scale(.985);opacity:0;
+    transition:transform .42s var(--ease),opacity .34s var(--ease)}
+  .fsheet.on .menu-card{transform:none;opacity:1}
+  .menu-card .grab{width:38px;height:4px;border-radius:99px;background:rgba(11,15,20,.14);margin:0 auto 12px}
+  .menu-card h3{margin:0 0 12px;font-size:17px;letter-spacing:-.02em}
+  .menu-list{display:flex;flex-direction:column;gap:6px}
+  .menu-list button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:0;background:none;
+    padding:12px 12px;border-radius:16px;font-family:var(--font);cursor:pointer;
+    transition:background .22s var(--ease),transform .22s var(--ease)}
+  .menu-list button:active{transform:scale(.985)}
+  @media(hover:hover){.menu-list button:hover{background:#f4f7fb}}
+  .menu-list .mi{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand);font-size:17px}
+  .menu-list b{display:block;font-size:14.5px;font-weight:640;letter-spacing:-.01em}
+  .menu-list i{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:1px}
+
+  /* El fondo elegido también manda en el modo PC */
+  body.has-bg .pc{background:transparent !important}
+  body.has-bg .pc::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(8,16,40,.22));pointer-events:none;z-index:-1}
+  body.has-bg .pc-clock, body.has-bg .pc-date{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  body.has-bg .panel{background:rgba(255,255,255,.92)}
+  .pc{position:relative}
+
+  /* ---------- Barra de tareas (PC) con apps abiertas ---------- */
+  .taskbar{display:none}
+  @media(min-width:901px){
+    .taskbar{
+      display:flex; align-items:center; justify-content:center;
+      position:fixed; left:0; right:0; bottom:0; z-index:60;
+      padding:9px 16px calc(9px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.82);
+      backdrop-filter:blur(22px) saturate(180%); -webkit-backdrop-filter:blur(22px) saturate(180%);
+      border-top:1px solid rgba(11,15,20,.07);
+      border-radius:22px 22px 0 0;
+      box-shadow:0 -14px 40px -26px rgba(11,15,20,.4);
+    }
+    .tb-inner{display:flex;align-items:center;gap:10px;min-height:48px}
+    .tb-empty{color:var(--muted);font-size:12.5px;padding:0 10px}
+    .tb-app{
+      position:relative; width:46px; height:46px; border-radius:14px; border:1px solid var(--line);
+      background:#fff; display:grid; place-items:center; cursor:pointer; padding:0;
+      transition:transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease);
+    }
+    .tb-app img{width:32px;height:32px;border-radius:9px;object-fit:cover;display:block}
+    .tb-app i{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--brand);opacity:.9}
+    .tb-app:hover{transform:translateY(-4px) scale(1.07);box-shadow:0 12px 24px -14px rgba(11,15,20,.5);border-color:rgba(18,57,94,.3)}
+    .tb-app:active{transform:scale(.96)}
+    .pc{padding-bottom:96px !important}
+  }
+
+  /* ---------- Hover de iconos en PC ---------- */
+  @media(min-width:901px){
+    .pc-grid .tile{transition:transform .3s var(--ease)}
+    .pc-grid .tile .box{transition:transform .3s var(--ease), box-shadow .3s var(--ease)}
+    .pc-grid .tile:hover{transform:translateY(-6px)}
+    .pc-grid .tile:hover .box{transform:scale(1.09);box-shadow:0 18px 34px -18px rgba(11,15,20,.5)}
+  }
+
+  /* ---------- Apps abiertas (móvil) ---------- */
+  .rec-fab{
+    position:fixed; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:55;
+    width:46px; height:46px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.94);
+    backdrop-filter:blur(14px); display:grid; place-items:center; gap:4px; cursor:pointer;
+    box-shadow:0 10px 24px -14px rgba(11,15,20,.5);
+  }
+  .rec-fab span{display:block;width:16px;height:2px;border-radius:2px;background:var(--brand)}
+  .rec-fab:active{transform:scale(.94)}
+  @media(min-width:901px){ .rec-fab{display:none} }
+
+  .rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 16px}
+  .rec-item{
+    display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:18px;
+    border:1px solid var(--line);background:#fff;cursor:pointer;font-family:var(--font);
+    transition:transform .25s var(--ease),box-shadow .25s var(--ease);
+  }
+  .rec-item img{width:46px;height:46px;border-radius:13px;object-fit:cover}
+  .rec-item span{font-size:11.5px;font-weight:600;color:var(--ink);text-align:center;line-height:1.2;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .rec-item:hover{transform:translateY(-3px);box-shadow:0 14px 28px -18px rgba(11,15,20,.5)}
+  .rec-item:active{transform:scale(.97)}
+  .rec-vacio{margin:0 0 16px;color:var(--muted);font-size:13px}
+
+  /* ---------- Menú del icono ---------- */
+  .am-head{display:flex;align-items:center;gap:12px;padding:4px 2px 14px}
+  .am-head img{width:46px;height:46px;border-radius:13px;object-fit:cover;flex:none}
+  .am-head b{display:block;font-size:16px;letter-spacing:-.02em}
+  .am-head i{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:2px}
+
+
+  /* ================= DGTech OS — Escritorio móvil vertical ================= */
+  .m-widget{display:none}
+  .m-edge,.m-panel,.m-scrim{display:none}
+  @media (max-width:899px) and (orientation:portrait), (max-width:699px){
+    body{ background-attachment: fixed; }
+    .top{display:none !important}
+
+    /* Widget: reloj, fecha y clima + botón de estado a la derecha */
+    .m-widget{display:block;position:relative;padding:calc(18px + env(safe-area-inset-top)) 22px 6px}
+    .m-badge{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;display:inline-flex;align-items:center;gap:7px;
+      padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.62);
+      -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+      border:1px solid rgba(255,255,255,.7);color:#08182b;font-size:12px;font-weight:700;letter-spacing:-.01em}
+    .m-badge i{width:7px;height:7px;border-radius:50%;background:#23b26a;box-shadow:0 0 0 3px rgba(35,178,106,.22)}
+    .m-clock{margin-top:40px;font-size:56px;font-weight:300;letter-spacing:-.05em;line-height:1;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+    .m-date{margin-top:8px;font-size:15px;font-weight:600;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+    .m-weather{display:inline-flex;align-items:center;gap:7px;margin-top:10px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+    .m-weather b{font-size:14px;font-weight:650}
+
+    /* Grid de 4 columnas, última fila centrada */
+    .desk{padding:22px 14px calc(120px + env(safe-area-inset-bottom)) !important}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr) !important;gap:22px 8px;justify-items:center}
+    .tile{width:100%;max-width:84px}
+    .tile .box{width:64px;height:64px;border-radius:19px;
+      background:linear-gradient(155deg,#ffffff 0%,#e8eff8 100%);
+      border:1px solid rgba(255,255,255,.85);
+      box-shadow:0 12px 24px -14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.9)}
+    .tile .box img{width:46px;height:46px;border-radius:13px}
+    .tile .nm{font-size:11.5px;font-weight:620;color:#fff;text-align:center;line-height:1.2;max-width:100%;
+      text-shadow:0 1px 6px rgba(0,0,0,.65);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+    .tile[data-app="planmariposa"] .box{background:linear-gradient(155deg,#dbe9ff,#b9d2f7)}
+    .tile[data-app="pedipos"] .box{background:linear-gradient(155deg,#d9f5e6,#a9e5c5)}
+    .tile[data-app="claseinteractiva"] .box{background:linear-gradient(155deg,#d7f2f2,#a5e2e2)}
+    .tile[data-extra="calendario"] .box{background:linear-gradient(155deg,#ffe9c9,#ffc98a)}
+    .tile[data-extra="negocio"] .box{background:linear-gradient(155deg,#e6dcff,#c3adf7)}
+    .tile[data-extra="admin"] .box{background:linear-gradient(155deg,#2b4a6f,#16324f)}
+    .tile[data-extra="mapa"] .box{background:linear-gradient(155deg,#d7f0ff,#a9dcf7)}
+    .tile[data-extra] .box .emo{font-size:28px;line-height:1}
+    .tile[data-extra="calendario"] .box .emo{font-size:20px;font-weight:800;color:#7a4a00;letter-spacing:-.03em}
+
+    /* Dock inferior de cristal */
+    .tabbar{display:flex !important;left:14px !important;right:14px !important;bottom:calc(14px + env(safe-area-inset-bottom)) !important;
+      width:auto !important;border-radius:26px !important;padding:8px !important;
+      background:rgba(255,255,255,.55) !important;
+      -webkit-backdrop-filter:blur(26px) saturate(190%) !important;backdrop-filter:blur(26px) saturate(190%) !important;
+      border:1px solid rgba(255,255,255,.65) !important;box-shadow:0 20px 44px -22px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.7) !important}
+    .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px !important;border-radius:20px !important;color:#08182b !important}
+    .tabbar a .ti{width:30px;height:28px;display:grid;place-items:center}
+    .tabbar a .ti svg{width:25px !important;height:25px !important}
+    .tabbar a em{font-style:normal;font-size:12px;font-weight:650;letter-spacing:-.01em}
+    .tabbar a.active{background:rgba(255,255,255,.95);box-shadow:0 10px 20px -14px rgba(0,0,0,.6)}
+    /* Estas dos entradas no pertenecen al dock del Escritorio */
+    .tabbar a[data-tab="suscripciones"],.tabbar a[data-tab="estudio"]{display:none !important}
+
+    /* El botón flotante de apps abiertas sube para no tapar el dock */
+    .rec-fab{bottom:calc(112px + env(safe-area-inset-bottom)) !important}
+
+    /* Panel deslizante desde el borde derecho */
+    .m-edge{display:block;position:fixed;top:30%;right:0;width:18px;height:40%;z-index:70}
+    .m-scrim{display:block;position:fixed;inset:0;z-index:80;background:rgba(6,14,28,.34);opacity:0;pointer-events:none;transition:opacity .38s cubic-bezier(.22,.61,.36,1)}
+    .m-scrim.on{opacity:1;pointer-events:auto}
+    .m-panel{display:block;position:fixed;top:0;right:0;bottom:0;width:min(86vw,340px);z-index:90;
+      transform:translateX(104%);transition:transform .46s cubic-bezier(.22,.61,.36,1);
+      padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
+      border-left:1px solid rgba(255,255,255,.7);border-radius:28px 0 0 28px;overflow-y:auto;box-shadow:-24px 0 50px -30px rgba(0,0,0,.6)}
+    .m-panel.on{transform:none}
+    .m-panel-in{display:flex;flex-direction:column;gap:12px}
+    .m-grab{width:4px;height:36px;border-radius:4px;background:rgba(11,15,20,.18);align-self:flex-start;margin:0 0 2px 2px}
+    .mp-card{background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.75);border-radius:20px;padding:14px}
+    .mp-card h4{margin:0 0 10px;font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#4a5a6b}
+    .mp-tip{display:flex;gap:11px;align-items:flex-start}
+    .mp-tip p{margin:0;font-size:12px;line-height:1.45;color:#4a5a6b}
+    .mp-tip h4{margin-bottom:4px}
+  }
+
+  /* ================= DGTech OS — Escritorio PC (según prototipo) ================= */
+  @media (min-width:901px){
+    .desk,.tabbar,.top,.m-widget,.rec-fab{display:none !important}
+    .pc{display:block !important;position:relative;min-height:100vh;padding:26px 30px 30px !important;
+        background:transparent !important;box-sizing:border-box;font-family:"Inter","SF Pro Display",-apple-system,"Segoe UI",system-ui,sans-serif}
+    .pc *{font-family:inherit}
+
+    /* Barra superior: reloj a la izquierda, estado a la derecha */
+    .pc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding-right:288px}
+    .pc-clock{font-size:46px;font-weight:400;letter-spacing:-.045em;line-height:1;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+    .pc-date{margin-top:6px;font-size:13px;font-weight:500;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.55);text-transform:none}
+    .pc-status{display:flex;align-items:center;gap:14px;margin-top:6px}
+    .st-ic{display:inline-flex;color:#fff;opacity:.95;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+    .pc-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;
+      background:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+      border:1px solid rgba(255,255,255,.5);color:#fff;font-size:12.5px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+    .pc-badge i{width:8px;height:8px;border-radius:50%;background:#2ecf7d;box-shadow:0 0 0 3px rgba(46,207,125,.25)}
+
+    .pc-body{display:block}
+    .pc-center{margin-right:274px}
+
+    /* Franja de cristal con todos los iconos en una sola fila */
+    .pc-shelf{margin-top:20px;padding:18px 22px 14px;border-radius:26px;
+      background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(26px) saturate(165%);backdrop-filter:blur(26px) saturate(165%);
+      border:1px solid rgba(255,255,255,.42);box-shadow:0 22px 50px -30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.4)}
+    .pc-grid{display:flex !important;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;gap:18px;overflow:hidden}
+    .pc-grid .tile{flex:0 0 auto;width:80px;display:flex;flex-direction:column;align-items:center;gap:9px;background:none}
+    .pc-grid .tile .box{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;overflow:hidden;
+      background:linear-gradient(155deg,#ffffff,#e8eff8);border:1px solid rgba(255,255,255,.7);
+      box-shadow:0 12px 22px -12px rgba(0,0,0,.65);transition:transform .3s cubic-bezier(.22,.61,.36,1),box-shadow .3s}
+    .pc-grid .tile .box img{width:46px;height:46px;border-radius:13px;object-fit:cover}
+    .pc-grid .tile .nm{font-size:12px;font-weight:550;color:#fff;text-align:center;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.7);
+      max-width:90px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .pc-grid .tile:hover{transform:none}
+    .pc-grid .tile:hover .box{transform:translateY(-4px) scale(1.07);box-shadow:0 20px 32px -16px rgba(0,0,0,.7)}
+    .pc-grid .tile[data-app="planmariposa"] .box{background:linear-gradient(155deg,#dbe9ff,#b9d2f7)}
+    .pc-grid .tile[data-app="pedipos"] .box{background:linear-gradient(155deg,#d9f5e6,#a9e5c5)}
+    .pc-grid .tile[data-app="claseinteractiva"] .box{background:linear-gradient(155deg,#d7f2f2,#a5e2e2)}
+    .pc-grid .tile[data-extra="calendario"] .box{background:linear-gradient(155deg,#ffe9c9,#ffc98a)}
+    .pc-grid .tile[data-extra="negocio"] .box{background:linear-gradient(155deg,#e6dcff,#c3adf7)}
+    .pc-grid .tile[data-extra="admin"] .box{background:linear-gradient(155deg,#2b4a6f,#16324f)}
+    .pc-grid .tile[data-extra="mapa"] .box{background:linear-gradient(155deg,#d7f0ff,#a9dcf7)}
+    .pc-grid .tile[data-extra="ubicacion"] .box{background:linear-gradient(155deg,#5fe0b1,#1fa98a)}
+    .pc-grid .tile[data-extra] .box .emo{font-size:29px;line-height:1}
+    .pc-grid .tile[data-extra="calendario"] .box .emo{font-size:21px;font-weight:800;color:#7a4a00;letter-spacing:-.03em}
+
+    /* Dock pequeño centrado bajo la franja */
+    .pc-dock{display:flex;justify-content:center;margin-top:18px;background:none !important;border:0 !important;box-shadow:none !important;
+      -webkit-backdrop-filter:none !important;backdrop-filter:none !important;padding:0 !important}
+    .pc-dock .inner{display:inline-flex;align-items:center;gap:6px;padding:7px;border-radius:20px;
+      background:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+      border:1px solid rgba(255,255,255,.5);box-shadow:0 16px 36px -22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.4)}
+    .pc-dock a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:74px;padding:9px 14px;border-radius:14px;
+      color:#fff;text-decoration:none;font-size:11.5px;font-weight:600;text-shadow:0 1px 5px rgba(0,0,0,.5);
+      transition:background .26s cubic-bezier(.22,.61,.36,1),transform .26s}
+    .pc-dock a svg{width:22px;height:22px;opacity:.95}
+    .pc-dock a:hover{background:rgba(255,255,255,.28)}
+    .pc-dock a.activo{background:#fff;color:#0b1b2e;text-shadow:none;box-shadow:0 10px 20px -14px rgba(0,0,0,.7)}
+
+    /* Panel lateral fijo a la derecha */
+    .pc-side{position:fixed;top:22px;right:26px;bottom:auto;width:244px;max-height:calc(100vh - 44px);display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-width:none}
+    .pc-side::-webkit-scrollbar{display:none}
+    .side-card{padding:14px 14px 12px;border-radius:22px;
+      background:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
+      border:1px solid rgba(255,255,255,.5);box-shadow:0 22px 50px -30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.45);color:#0b1b2e}
+    .side-card h4{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:11.5px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:#1b2b3d}
+    .side-card .h-sep{margin-top:16px}
+    .counts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .count{padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7)}
+    .count span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4a5a6b}
+    .count b{display:block;margin-top:3px;font-size:24px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#08182b}
+    .smart-list{display:flex;flex-direction:column;gap:6px}
+    .smart-app{display:flex;align-items:center;gap:10px;padding:7px;border-radius:14px;text-decoration:none;color:inherit;transition:background .24s,transform .24s}
+    .smart-app:hover{background:rgba(255,255,255,.55);transform:translateX(2px)}
+    .smart-app img,.smart-app .em{width:34px;height:34px;border-radius:10px;object-fit:cover;flex:none;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.8)}
+    .smart-app b{display:block;font-size:12px;font-weight:700;color:#08182b;letter-spacing:-.01em}
+    .smart-app i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;font-size:11px;line-height:1.3;color:#3d4d5f}
+    .tip p{margin:0;font-size:12.5px;line-height:1.45;color:#2d3d50}
+    .tip h4{margin-bottom:6px}
+  }
+
+  /* ===== Ajustes DGTech OS: una sola capa, paneles y dock oculto ===== */
+  @media (min-width:901px){
+    /* Una sola capa de cristal, algo más opaca para que el texto se lea */
+    .pc-shelf{background:rgba(9,20,34,.42) !important;border:1px solid rgba(255,255,255,.16) !important;
+      -webkit-backdrop-filter:blur(26px) saturate(150%) !important;backdrop-filter:blur(26px) saturate(150%) !important;
+      box-shadow:0 22px 50px -32px rgba(0,0,0,.7) !important}
+    .pc-center,.pc-body,.pc{background:none !important}
+    /* Barra lateral y Consejo: menos transparencia, texto blanco */
+    .side-card{background:rgba(9,20,34,.56) !important;border:1px solid rgba(255,255,255,.18) !important;color:#fff !important}
+    .side-card h4{color:#fff !important;opacity:.92}
+    .count{background:rgba(255,255,255,.14) !important;border:1px solid rgba(255,255,255,.22) !important}
+    .count span{color:rgba(255,255,255,.78) !important}
+    .count b{color:#fff !important}
+    .smart-app b{color:#fff !important}
+    .smart-app i{color:rgba(255,255,255,.78) !important}
+    .smart-app:hover{background:rgba(255,255,255,.14) !important}
+    .smart-app img,.smart-app .em{background:rgba(255,255,255,.16) !important}
+    .tip p{color:rgba(255,255,255,.86) !important}
+    .tip-ico{background:rgba(255,214,102,.9) !important;color:#4a3200 !important}
+    .pc-dock .inner{background:rgba(9,20,34,.46) !important;border-color:rgba(255,255,255,.18) !important}
+    .pc-badge{background:rgba(9,20,34,.46) !important;border-color:rgba(255,255,255,.2) !important}
+  }
+
+  /* Dock móvil oculto: la navegación va por los iconos del escritorio */
+  @media (max-width:899px) and (orientation:portrait), (max-width:699px){
+    .tabbar{display:none !important}
+    .desk{padding-bottom:calc(32px + env(safe-area-inset-bottom)) !important}
+    .rec-fab{bottom:calc(22px + env(safe-area-inset-bottom)) !important}
+    .m-edge{width:34px !important}
+  }
+
+  /* Iconos propios dentro de los accesos */
+  .tile .box svg.dgi{width:34px;height:34px;display:block}
+  .pc-grid .tile .box svg.dgi{width:36px;height:36px}
+
+  /* Calendario (izquierda) y Mapa (derecha) en PC */
+  .dg-cal,.dg-map{position:fixed;top:0;bottom:0;width:340px;z-index:120;display:flex;
+    transition:transform .48s cubic-bezier(.22,.61,.36,1);will-change:transform}
+  .dg-cal{left:0;transform:translateX(-104%)}
+  .dg-map{right:0;width:420px;transform:translateX(104%)}
+  .dg-cal.on,.dg-map.on{transform:none}
+  .dg-cal-in,.dg-map-in{flex:1;display:flex;flex-direction:column;margin:16px;padding:16px;border-radius:24px;
+    background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+    border:1px solid rgba(255,255,255,.7);box-shadow:0 26px 60px -30px rgba(0,0,0,.6);color:#0b1b2e}
+  .dg-cal header,.dg-map header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .dg-cal h3,.dg-map h3{margin:0;font-size:15px;font-weight:750;letter-spacing:-.02em;text-transform:capitalize}
+  .dg-x{border:0;background:rgba(11,15,20,.06);width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer;color:#0b1b2e}
+  .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+  .cal-dow span{text-align:center;font-size:10.5px;font-weight:750;color:#7a8798;text-transform:uppercase}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-grid button{aspect-ratio:1;border:0;background:none;border-radius:11px;font:600 12.5px/1 inherit;color:#0b1b2e;cursor:default}
+  .cal-grid button.hoy{background:linear-gradient(150deg,#12395e,#1f6fd1);color:#fff;box-shadow:0 8px 16px -10px rgba(18,57,94,.9)}
+  .cal-grid button.fuera{color:#c2cad4}
+  .dg-cal footer{margin-top:12px;font-size:12px;color:#5a6672;text-transform:capitalize}
+  .map-frame{flex:1;border-radius:18px;overflow:hidden;background:#eef2f7}
+  .map-frame iframe{width:100%;height:100%;border:0;display:block}
+  .dg-map footer{margin-top:10px;font-size:12.5px}
+  .dg-map footer a{color:#12395e;font-weight:650;text-decoration:none}
+  .dg-scrim{position:fixed;inset:0;background:rgba(6,14,28,.3);z-index:110;opacity:0;pointer-events:none;transition:opacity .38s}
+  .dg-scrim.on{opacity:1;pointer-events:auto}
+
+  /* Móvil: ambos suben desde abajo como modal */
+  @media (max-width:899px) and (orientation:portrait), (max-width:699px){
+    .dg-cal,.dg-map{left:0;right:0;top:auto;bottom:0;width:auto;transform:translateY(104%);
+      border-radius:26px 26px 0 0}
+    .dg-cal.on,.dg-map.on{transform:none}
+    .dg-cal-in,.dg-map-in{margin:0;border-radius:26px 26px 0 0;max-height:82vh;
+      padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97)}
+    .map-frame{min-height:52vh}
+  }
+</style>
+<script src="https://js.puter.com/v2/"></script>
+<meta name="color-scheme" content="light dark">
+<meta name="dg-patch" content="3.9.1">
+</head>
+<body class="dg-os-desk">
+<div class="wrap">
+  <div class="top">
+    <button class="back" id="back" type="button" aria-label="Volver">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="search">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar aplicación" autocomplete="off" aria-label="Buscar aplicación">
+    </div>
+    <button class="more" id="more" type="button" aria-label="Opciones del escritorio">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
+    </button>
+  </div>
+
+  <div class="m-widget" id="mWidget">
+    <span class="m-badge"><i></i>Sistema DGTech</span>
+    <div class="m-clock" id="mClock">--:--</div>
+    <div class="m-date" id="mDate"></div>
+    <div class="m-weather"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="2.6"/><path d="M8 2.5v1.2M2.5 8h1.2M3.9 3.9l.9.9"/><path d="M8.5 18a4 4 0 010-8 5.4 5.4 0 0110.2 1.7A3.2 3.2 0 0118 18z"/></svg><b>29°</b></div>
+  </div>
+
+  <main class="desk">
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <div class="fsheet" id="deskMenu">
+    <div class="card menu-card" role="dialog" aria-modal="true" aria-label="Opciones del escritorio">
+      <div class="grab"></div>
+      <h3>Escritorio</h3>
+      <div class="menu-list" id="menuList">
+        <button type="button" data-act="fondo"><span class="mi">▧</span><span><b>Cambiar fondo</b><i>Sube una imagen de tu equipo</i></span></button>
+        <button type="button" data-act="reset"><span class="mi">↺</span><span><b>Fondo predeterminado</b><i>Vuelve al diseño original</i></span></button>
+        <button type="button" data-act="orden"><span class="mi">⇅</span><span><b>Ordenar iconos</b><i>Alfabético de la A a la Z</i></span></button>
+        <button type="button" data-act="tienda"><span class="mi">◫</span><span><b>Ir a la Tienda</b><i>Descubre más aplicaciones</i></span></button>
+        <button type="button" data-act="admin"><span class="mi">⚙</span><span><b>Panel administrativo</b><i>Apps, clientes y licencias</i></span></button>
+      </div>
+      <div class="acts"><button type="button" class="primary" id="menuClose">Cerrar</button></div>
+    </div>
+  </div>
+
+  <section class="pc">
+    <div class="pc-top">
+      <div class="pc-time">
+        <div class="pc-clock" id="pcClock">--:--</div>
+        <div class="pc-date" id="pcDate"></div>
+      </div>
+      <div class="pc-status">
+        <span class="st-ic" title="Clima"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="2.6"/><path d="M8 2.5v1.2M2.5 8h1.2M3.9 3.9l.9.9"/><path d="M8.5 18a4 4 0 010-8 5.4 5.4 0 0110.2 1.7A3.2 3.2 0 0118 18z"/></svg></span>
+        <span class="st-ic" title="Wi-Fi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5a13 13 0 0116 0"/><path d="M7 13a9 9 0 0110 0"/><path d="M10 16.4a4.4 4.4 0 014 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></span>
+        <span class="st-ic" title="Batería"><svg viewBox="0 0 28 24" width="24" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2" y="7" width="21" height="10" rx="3"/><path d="M25.5 10.5v3"/><rect x="4.5" y="9.5" width="13" height="5" rx="1.4" fill="currentColor" stroke="none"/></svg></span>
+        <span class="st-ic" title="Volumen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l4 3V7L7 10z"/><path d="M15 9.5a3.5 3.5 0 010 5"/><path d="M17.5 7a7 7 0 010 10"/></svg></span>
+        <span class="pc-badge"><i></i>Sistema DGTech</span>
+      </div>
+    </div>
+
+    <div class="pc-body">
+      <div class="pc-center">
+        <div class="pc-shelf"><div class="pc-grid" id="pcGrid"></div></div>
+        <div class="pc-dock"><div class="inner" id="pcDock"></div></div>
+      </div>
+
+      <aside class="pc-side">
+        <section class="side-card">
+          <h4>Tu tienda</h4>
+          <div class="counts">
+            <div class="count"><span>Disponibles</span><b id="cntDisp">3</b></div>
+            <div class="count"><span>Instaladas</span><b id="cntInst">0</b></div>
+          </div>
+          <h4 class="h-sep">Nueva para ti</h4>
+          <div class="smart-list" id="newList"></div>
+          <h4 class="h-sep">Recomendado por IA</h4>
+          <div class="smart-list" id="iaList"></div>
+        </section>
+        <section class="side-card tip">
+          <h4><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9V15h7v-1.1A6 6 0 0012 3z"/></svg><span>Consejo</span></h4>
+          <p>Mantén pulsado un icono un segundo para su menú, o medio segundo en el fondo para cambiar la imagen.</p>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <div class="taskbar" id="taskbar"><div class="tb-inner" id="tbInner"></div></div>
+
+  <nav class="tabbar" aria-label="Navegación">
+    <a href="/tienda/#/" data-tab="inicio"><span class="ti"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M2.5 8.5h19"/><rect x="6" y="11.5" width="5" height="5.5" rx="1.2"/><path d="M14 12.5h4M14 15.5h4"/></svg></span><em>Tienda</em></a>
+    <a href="/escritorio" data-tab="escritorio" class="active"><span class="ti"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><em>Escritorio</em></a>
+    <a href="/tienda/#/suscripciones" data-tab="suscripciones"><span class="ti"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 14.5h4"/></svg></span><em>Planes</em></a>
+    <a href="/tienda/#/admin" data-tab="admin"><span class="ti"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><em>Admin</em></a>
+    <a href="/tienda/#/estudio" data-tab="estudio"><span class="ti"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/></svg></span><em>DGTech</em></a>
+  </nav>
+</div>
+
+<div class="fsheet" id="sheet">
+  <div class="card">
+    <h3 id="sheetTitle">Carpeta</h3>
+    <input class="fname" id="fname" placeholder="Nombre de la carpeta" maxlength="24">
+    <div class="fgrid" id="fgrid"></div>
+    <div class="acts">
+      <button id="dissolve">Deshacer carpeta</button>
+      <button class="primary" id="done">Listo</button>
+    </div>
+  </div>
+</div>
+
+<div class="fsheet" id="bgSheet">
+  <div class="card">
+    <h3>Fondo del escritorio</h3>
+    <p class="bgp">Elige una imagen de tu equipo para usarla como fondo.</p>
+    <div class="bgprev" id="bgPrev"></div>
+    <input type="file" id="bgFile" accept="image/*" hidden>
+    <div class="acts col">
+      <button class="primary" id="bgPick" type="button">Subir imagen</button>
+      <button id="bgReset" type="button">Restablecer fondo predeterminado</button>
+      <button id="bgClose" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+<div class="fsheet" id="recents">
+  <div class="card rec-card">
+    <div class="grab"></div>
+    <h3>Menú de navegación</h3><div class="dg-navmenu"><a href="/escritorio"><i>▦</i>Escritorio</a><a href="/tienda/"><i>▤</i>Tienda</a><a href="/tienda/#/admin"><i>▥</i>Admin</a></div>
+    <div class="rec-grid" id="recGrid"></div>
+    <div class="acts"><button type="button" class="primary" id="recClose">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="fsheet" id="appMenu">
+  <div class="card app-card">
+    <div class="grab"></div>
+    <div class="am-head" id="amHead"></div>
+    <div class="menu-list">
+      <button type="button" data-iam="abrir"><span class="mi">&#9654;</span><span><b>Abrir</b><i>Ejecutar la aplicación</i></span></button>
+      <button type="button" data-iam="quitar"><span class="mi">&#10005;</span><span><b>Quitar del escritorio</b><i>Deja de aparecer en tu escritorio</i></span></button>
+    </div>
+    <div class="acts"><button type="button" id="amClose">Cancelar</button></div>
+  </div>
+</div>
+
+<div class="m-edge" id="mEdge" aria-hidden="true"></div>
+<aside class="m-panel" id="mPanel" aria-label="Panel del sistema">
+  <div class="m-panel-in">
+    <div class="m-grab"></div>
+    <section class="mp-card"><h4>Tu tienda</h4>
+      <div class="counts"><div class="count"><b id="mDisp">3</b><span>Disponibles</span></div><div class="count"><b id="mInst">0</b><span>Instaladas</span></div></div></section>
+    <section class="mp-card"><h4>Recomendado por IA</h4><div class="smart-list" id="mIaList"></div></section>
+    <section class="mp-card mp-tip"><span class="tip-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9V15h7v-1.1A6 6 0 0012 3z"/></svg></span>
+      <div><h4>Consejo</h4><p>Mantén pulsado un icono un segundo para su menú, o medio segundo en el fondo para cambiar la imagen.</p></div></section>
+  </div>
+</aside>
+<div class="m-scrim" id="mScrim"></div>
+
+
+<div class="dg-cal" id="dgCal" aria-hidden="true">
+  <div class="dg-cal-in">
+    <header><button class="dg-x" data-cerrar="dgCal" aria-label="Cerrar">×</button><h3 id="calTitulo">Calendario</h3></header>
+    <div class="cal-dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <footer id="calHoy"></footer>
+  </div>
+</div>
+
+<div class="dg-map" id="dgMap" aria-hidden="true">
+  <div class="dg-map-in">
+    <header><h3>Mapa</h3><button class="dg-x" data-cerrar="dgMap" aria-label="Cerrar">×</button></header>
+    <div class="map-frame"><iframe id="mapFrame" title="Mapa" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+    <footer><a id="mapAbrir" href="https://www.openstreetmap.org" target="_blank" rel="noopener">Abrir en el mapa</a></footer>
+  </div>
+</div>
+<div class="dg-scrim" id="dgScrim"></div>
+<div class="hint" id="hint"></div>
+<button class="rec-fab" id="recFab" type="button" aria-label="Apps abiertas"><span></span><span></span></button>
+
+<script>
+(function(){
+  var KEY='dg.desk.v2';
+  var apps=[], items=[], q='';
+  var grid=document.getElementById('grid'), pcGrid=document.getElementById('pcGrid');
+  var hint=document.getElementById('hint');
+
+  function iconOf(a){
+    if(!a) return '';
+    if(a.iconUrl) return a.iconUrl;
+    return '/icons/'+a.slug+'.png';
+  }
+  function appBySlug(s){ return apps.filter(function(a){return a.slug===s})[0]; }
+  function loadState(){
+    try{ var d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&Array.isArray(d.items)) return d.items; }catch(e){}
+    return null;
+  }
+  function saveState(){ try{ localStorage.setItem(KEY,JSON.stringify({items:items})); }catch(e){} }
+  function ensureItems(){
+    var saved=loadState();
+    if(saved){ items=saved; return; }
+    items=apps.map(function(a){return {t:'app',s:a.slug}});
+  }
+  function toast(msg){ hint.textContent=msg; hint.classList.add('on'); clearTimeout(hint._t); hint._t=setTimeout(function(){hint.classList.remove('on')},1900); }
+
+  function tileEl(item, opts){
+    opts=opts||{};
+    var el=document.createElement('button');
+    el.className='tile';
+    el.type='button';
+    if(item.t==='folder'){
+      el.classList.add('folder');
+      el.dataset.folder=item.id;
+      var box=document.createElement('div'); box.className='box';
+      for(var i=0;i<4;i++){
+        var s=item.apps[i];
+        if(s){ var im=document.createElement('img'); im.src=iconOf(appBySlug(s)); im.alt=''; im.loading='lazy'; im.draggable=false; box.appendChild(im); }
+        else { var c=document.createElement('div'); c.className='cell'; box.appendChild(c); }
+      }
+      el.appendChild(box);
+      var nm=document.createElement('div'); nm.className='nm'; nm.textContent=item.name||'Carpeta'; el.appendChild(nm);
+    } else {
+      var a=appBySlug(item.s);
+      el.dataset.app=item.s;
+      var b2=document.createElement('div'); b2.className='box';
+      var img=document.createElement('img'); img.src=iconOf(a); img.alt=a?a.name:''; img.loading='lazy'; img.draggable=false;
+      img.onerror=function(){ this.style.display='none'; var e=document.createElement('span'); e.className='emo'; e.textContent=(a&&a.iconEmoji)||'📦'; b2.appendChild(e); };
+      b2.appendChild(img);
+      el.appendChild(b2);
+      var n2=document.createElement('div'); n2.className='nm'; n2.textContent=a?a.name:item.s; el.appendChild(n2);
+    }
+    /* Pulsación de un segundo sobre el icono: menú para abrir o quitar del escritorio. */
+    if(item.t==='app'){
+      var lt=null, movido=false;
+      var cancelar=function(){ if(lt){ clearTimeout(lt); lt=null; } };
+      el.addEventListener('pointerdown',function(ev){
+        if(ev.button===2) return;
+        movido=false;
+        cancelar();
+        lt=setTimeout(function(){ lt=null; if(!movido){ el._longPress=true; if(navigator.vibrate){ try{navigator.vibrate(12)}catch(e){} } abrirMenuIcono(item.s); } },1000);
+      });
+      el.addEventListener('pointermove',function(){ movido=true; cancelar(); });
+      el.addEventListener('pointerup',cancelar);
+      el.addEventListener('pointerleave',cancelar);
+      el.addEventListener('pointercancel',cancelar);
+      el.addEventListener('contextmenu',function(ev){ ev.preventDefault(); abrirMenuIcono(item.s); });
+    }
+    el.addEventListener('click',function(ev){
+      if(el._longPress){ el._longPress=false; return; }
+      if(el._dragged){ el._dragged=false; return; }
+      if(item.t==='folder'){ openFolder(item.id); }
+      else { launch(item.s); }
+    });
+    el.draggable=false;
+    el.addEventListener('dragstart',function(e){e.preventDefault()});
+    return el;
+  }
+
+  function render(){
+    var term=q.trim().toLowerCase();
+    var list=items;
+    if(term){
+      list=[];
+      items.forEach(function(it){
+        if(it.t==='folder'){
+          it.apps.forEach(function(s){ var a=appBySlug(s); if(a&&a.name.toLowerCase().indexOf(term)>-1) list.push({t:'app',s:s}); });
+          if((it.name||'').toLowerCase().indexOf(term)>-1) it.apps.forEach(function(s){ list.push({t:'app',s:s}); });
+        } else {
+          var a=appBySlug(it.s); if(a&&a.name.toLowerCase().indexOf(term)>-1) list.push(it);
+        }
+      });
+      list=list.filter(function(v,i,arr){return arr.findIndex(function(x){return x.s===v.s})===i});
+    }
+    grid.innerHTML=''; pcGrid.innerHTML='';
+    if(!list.length){ var e=document.createElement('div'); e.className='empty'; e.textContent='Sin resultados'; grid.appendChild(e); return; }
+    list.forEach(function(it){ grid.appendChild(tileEl(it)); pcGrid.appendChild(tileEl(it)); });
+    renderRecent();
+  }
+
+  function launch(slug){
+    try{ var r=JSON.parse(localStorage.getItem('dg.recientes')||'[]'); r=[slug].concat(r.filter(function(x){return x!==slug})).slice(0,5); localStorage.setItem('dg.recientes',JSON.stringify(r)); }catch(e){}
+    registrarAbierta(slug);
+    /* Cada app vive en su propia ventana con nombre fijo: si ya estaba abierta, se reutiliza. */
+    var w=null;
+    try{ w=window.open('/'+slug+'/','dgapp_'+slug); }catch(e){ w=null; }
+    if(!w){ location.href='/'+slug+'/'; }
+    renderTareas();
+  }
+
+  window.DESK = {
+    launch: launch,
+    render: function(){ render(); },
+    getItems: function(){ return items; },
+    setItems: function(v){ items = v; },
+    save: function(){ saveState(); },
+    bySlug: function(s){ return appBySlug(s); },
+    icon: function(a){ return iconOf(a); },
+    toast: function(m){ toast(m); },
+    openBg: function(){ openBg(); },
+    reload: function(){ try{ render(); }catch(e){} },
+    abrirRecientes: function(){ abrirRecientes(); },
+    cerrarRecientes: function(){ cerrarRecientes(); },
+    enfocar: function(s){ enfocar(s); },
+    renderTareas: function(){ renderTareas(); },
+    cerrarMenuIcono: function(){ cerrarMenuIcono(); },
+    iconoActual: function(){ return iconoActual; }
+  };
+
+  /* ---------- apps abiertas (multitarea) ---------- */
+  var ABK='dg.abiertas';
+  function abiertas(){ try{ return JSON.parse(localStorage.getItem(ABK)||'[]'); }catch(e){ return []; } }
+  function guardarAbiertas(l){ try{ localStorage.setItem(ABK,JSON.stringify(l)); }catch(e){} }
+  function registrarAbierta(slug){
+    var l=abiertas().filter(function(x){return x!==slug});
+    l.unshift(slug); guardarAbiertas(l.slice(0,8));
+  }
+  function enfocar(slug){
+    registrarAbierta(slug);
+    var w=null; try{ w=window.open('/'+slug+'/','dgapp_'+slug); }catch(e){ w=null; }
+    if(!w) location.href='/'+slug+'/';
+    renderTareas();
+  }
+  function renderTareas(){
+    var l=abiertas();
+    var tb=document.getElementById('tbInner');
+    if(tb){
+      tb.innerHTML='';
+      if(!l.length){
+        var e=document.createElement('span'); e.className='tb-empty'; e.textContent='Sin apps abiertas'; tb.appendChild(e);
+      }
+      l.forEach(function(s){
+        var a=appBySlug(s); var b=document.createElement('button');
+        b.className='tb-app'; b.type='button'; b.title=(a?a.name:s);
+        var im=document.createElement('img'); im.src=iconOf(a); im.alt=''; im.draggable=false;
+        im.onerror=function(){ this.style.display='none'; };
+        b.appendChild(im);
+        var dot=document.createElement('i'); b.appendChild(dot);
+        b.onclick=function(){ enfocar(s); };
+        tb.appendChild(b);
+      });
+    }
+    var rg=document.getElementById('recGrid');
+    if(rg){
+      rg.innerHTML='';
+      if(!l.length){ var v=document.createElement('p'); v.className='rec-vacio'; v.textContent='No tienes aplicaciones abiertas ahora mismo.'; rg.appendChild(v); }
+      l.forEach(function(s){
+        var a=appBySlug(s); var c=document.createElement('button');
+        c.className='rec-item'; c.type='button';
+        var im=document.createElement('img'); im.src=iconOf(a); im.alt=''; im.draggable=false;
+        var t=document.createElement('span'); t.textContent=(a?a.name:s);
+        c.appendChild(im); c.appendChild(t);
+        c.onclick=function(){ cerrarRecientes(); enfocar(s); };
+        rg.appendChild(c);
+      });
+    }
+  }
+  function abrirRecientes(){ renderTareas(); var r=document.getElementById('recents'); if(r) r.classList.add('on'); }
+  function cerrarRecientes(){ var r=document.getElementById('recents'); if(r) r.classList.remove('on'); }
+
+  /* ---------- menú de icono (pulsación de un segundo) ---------- */
+  var iconoActual=null;
+  function abrirMenuIcono(slug){
+    iconoActual=slug;
+    var a=appBySlug(slug);
+    var head=document.getElementById('amHead');
+    if(head){
+      head.innerHTML='';
+      var im=document.createElement('img'); im.src=iconOf(a); im.alt=''; im.draggable=false;
+      var box=document.createElement('div');
+      var n=document.createElement('b'); n.textContent=a?a.name:slug;
+      var d=document.createElement('i'); d.textContent=(a&&a.category)||'Aplicación DGTech';
+      box.appendChild(n); box.appendChild(d);
+      head.appendChild(im); head.appendChild(box);
+    }
+    document.getElementById('appMenu').classList.add('on');
+  }
+  function cerrarMenuIcono(){ document.getElementById('appMenu').classList.remove('on'); }
+
+  /* ---------- arrastrar y soltar ---------- */
+  function attachDrag(el,item){
+    var startX=0,startY=0,dragging=false,ghost=null,target=null,timer=null;
+    el.addEventListener('pointerdown',function(ev){
+      if(ev.button===2) return;
+      startX=ev.clientX; startY=ev.clientY;
+      el.setPointerCapture&&el.setPointerCapture(ev.pointerId);
+      timer=setTimeout(function(){ begin(ev); }, 170);
+    });
+    el.addEventListener('pointermove',function(ev){
+      if(!dragging && Math.hypot(ev.clientX-startX,ev.clientY-startY)>10){ clearTimeout(timer); begin(ev); }
+      if(!dragging) return;
+      ev.preventDefault();
+      ghost.style.left=ev.clientX+'px'; ghost.style.top=ev.clientY+'px';
+      var over=document.elementFromPoint(ev.clientX,ev.clientY);
+      var tile=over&&over.closest?over.closest('.tile'):null;
+      if(target&&target!==tile) target.classList.remove('over');
+      target=(tile&&tile!==el)?tile:null;
+      if(target) target.classList.add('over');
+    },{passive:false});
+    function begin(ev){
+      if(dragging) return; dragging=true; el.classList.add('drag');
+      var img=el.querySelector('.box img');
+      ghost=document.createElement('div'); ghost.className='ghost';
+      if(img){ var g=document.createElement('img'); g.src=img.src; ghost.appendChild(g); }
+      else { ghost.style.background='#fff'; }
+      document.body.appendChild(ghost);
+      ghost.style.left=ev.clientX+'px'; ghost.style.top=ev.clientY+'px';
+      if(navigator.vibrate) try{navigator.vibrate(8)}catch(e){}
+    }
+    function end(){
+      clearTimeout(timer);
+      if(!dragging) return;
+      dragging=false; el.classList.remove('drag');
+      if(ghost) ghost.remove();
+      if(target){
+        var otherSlug=target.dataset.app, otherFolder=target.dataset.folder;
+        target.classList.remove('over');
+        if(otherSlug) combine(item,otherSlug);
+        else if(otherFolder) addToFolder(item,otherFolder);
+        el._dragged=true;
+      }
+      target=null;
+    }
+    el.addEventListener('pointerup',end);
+    el.addEventListener('pointercancel',end);
+  }
+
+  function removeItem(it){
+    if(it.t==='app'){ items=items.filter(function(x){return !(x.t==='app'&&x.s===it.s)}); }
+    else { items=items.filter(function(x){return !(x.t==='folder'&&x.id===it.id)}); }
+  }
+
+  function combine(source, targetSlug){
+    if(source.t==='app'&&source.s===targetSlug) return;
+    var name='Carpeta';
+    var firstApp = source.t==='app' ? source.s : (source.apps[0]||null);
+    removeItem(source);
+    // si el destino ya es una app, crear carpeta con ambos
+    var tIdx=items.findIndex(function(x){return x.t==='app'&&x.s===targetSlug});
+    if(tIdx>-1){ items.splice(tIdx,1); }
+    var appsIn=[];
+    if(source.t==='folder') appsIn=source.apps.slice();
+    else if(firstApp) appsIn.push(firstApp);
+    if(appsIn.indexOf(targetSlug)===-1) appsIn.push(targetSlug);
+    var f={t:'folder',id:'f'+Date.now(),name:name,apps:appsIn};
+    items.unshift(f);
+    saveState(); render(); openFolder(f.id,true);
+    toast('Carpeta creada. Ponle un nombre.');
+  }
+
+  function addToFolder(source, folderId){
+    var f=items.filter(function(x){return x.t==='folder'&&x.id===folderId})[0];
+    if(!f) return;
+    if(source.t==='folder'){
+      if(source.id===folderId) return;
+      source.apps.forEach(function(s){ if(f.apps.indexOf(s)===-1) f.apps.push(s); });
+      removeItem(source);
+    } else {
+      if(f.apps.indexOf(source.s)>-1) return;
+      removeItem(source); f.apps.push(source.s);
+    }
+    saveState(); render(); toast('Añadida a '+f.name);
+  }
+
+  /* ---------- carpeta abierta ---------- */
+  var sheet=document.getElementById('sheet'), fgrid=document.getElementById('fgrid'), fname=document.getElementById('fname');
+  var currentFolder=null;
+  function openFolder(id,focusName){
+    var f=items.filter(function(x){return x.t==='folder'&&x.id===id})[0]; if(!f) return;
+    currentFolder=f; fname.value=f.name||'Carpeta'; fgrid.innerHTML='';
+    f.apps.forEach(function(s){
+      var a=appBySlug(s); if(!a) return;
+      var t=tileEl({t:'app',s:s});
+      var wrap=document.createElement('div'); wrap.style.position='relative'; wrap.appendChild(t);
+      var x=document.createElement('button'); x.textContent='×';
+      x.setAttribute('aria-label','Quitar de la carpeta');
+      x.style.cssText='position:absolute;top:-6px;right:-2px;width:20px;height:20px;border-radius:50%;border:0;background:#0b0f14;color:#fff;font-size:13px;line-height:1;cursor:pointer';
+      x.addEventListener('click',function(ev){ ev.stopPropagation(); f.apps=f.apps.filter(function(v){return v!==s}); if(!f.apps.length){ removeItem(f); } saveState(); render(); if(f.apps.length) openFolder(f.id); else closeSheet(); });
+      wrap.appendChild(x); fgrid.appendChild(wrap);
+    });
+    document.getElementById('sheetTitle').textContent='Carpeta';
+    sheet.classList.add('on');
+    if(focusName){ setTimeout(function(){ fname.focus(); fname.select(); },260); }
+  }
+  function closeSheet(){ sheet.classList.remove('on'); currentFolder=null; }
+  document.getElementById('done').addEventListener('click',function(){
+    if(currentFolder){ currentFolder.name=fname.value.trim()||'Carpeta'; saveState(); render(); }
+    closeSheet();
+  });
+  document.getElementById('dissolve').addEventListener('click',function(){
+    if(!currentFolder) return;
+    var appsIn=currentFolder.apps.slice();
+    removeItem(currentFolder);
+    appsIn.forEach(function(s){ items.push({t:'app',s:s}); });
+    saveState(); render(); closeSheet(); toast('Carpeta deshecha');
+  });
+  fname.addEventListener('input',function(){ if(currentFolder){ currentFolder.name=fname.value; } });
+  sheet.addEventListener('click',function(ev){ if(ev.target===sheet) closeSheet(); });
+
+  /* ---------- recientes + reloj ---------- */
+  function renderRecent(){
+    var box=document.getElementById('recent'); if(!box) return;
+    var r=[]; try{ r=JSON.parse(localStorage.getItem('dg.recientes')||'[]'); }catch(e){}
+    if(!r.length){ box.innerHTML='<p style="margin:0;font-size:12.5px;color:var(--muted)">Aún no abres ninguna app.</p>'; return; }
+    box.innerHTML=r.map(function(s){ var a=appBySlug(s); if(!a) return ''; return '<a class="rec" href="/'+s+'/"><img src="'+iconOf(a)+'" alt=""><span>'+a.name+'</span></a>'; }).join('');
+  }
+  function clock(){
+    var d=new Date();
+    var c=document.getElementById('pcClock'), dt=document.getElementById('pcDate');
+    var hora=d.toLocaleTimeString('es-DO',{hour:'numeric',minute:'2-digit',hour12:true});
+    if(c) c.textContent=hora.replace(/\s?a\.?\s?m\.?/i,' a. m.').replace(/\s?p\.?\s?m\.?/i,' p. m.');
+    var cap=function(s){ return s.charAt(0).toUpperCase()+s.slice(1); };
+    var dia=cap(d.toLocaleDateString('es-DO',{weekday:'long'}));
+    var mes=cap(d.toLocaleDateString('es-DO',{month:'long'}));
+    if(dt) dt.textContent=dia+', '+d.getDate()+' de '+mes;
+  }
+  function dock(){
+    var d=document.getElementById('pcDock'); if(!d) return;
+    d.innerHTML=''
+      +'<a href="/tienda/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9"/><path d="M4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3"/></svg>Tienda</a>'
+      +'<a href="/escritorio" class="activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Escritorio</a>'
+      +'<a href="/tienda/#/admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>Admin</a>';
+  }
+
+  document.getElementById('q').addEventListener('input',function(e){ q=e.target.value; render(); });
+
+  fetch('/api/apps').then(function(r){return r.json()}).then(function(d){
+    apps=(d.apps||[]).filter(function(a){return a.status!=='soon'});
+    ensureItems(); render(); clock(); dock();
+    setInterval(clock,20000);
+  }).catch(function(){
+    grid.innerHTML='<div class="empty">No se pudo cargar el catálogo</div>';
+  });
+
+  /* ---------- fondo del escritorio ---------- */
+  var BGK='dg.desk.bg';
+  function applyBg(){
+    var v=null; try{ v=localStorage.getItem(BGK); }catch(e){}
+    if(v){ document.documentElement.style.setProperty('--bg-img','url("'+v+'")'); document.body.classList.add('has-bg'); }
+    else { document.body.classList.remove('has-bg'); }
+    var pv=document.getElementById('bgPrev');
+    if(pv) pv.style.backgroundImage = v ? 'url("'+v+'")' : '';
+  }
+  function shrink(file,cb){
+    var r=new FileReader();
+    r.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var max=1600, k=Math.min(1,max/Math.max(im.width,im.height));
+        var c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        cb(c.toDataURL('image/jpeg',.82));
+      };
+      im.onerror=function(){ toast('No se pudo leer esa imagen'); };
+      im.src=r.result;
+    };
+    r.readAsDataURL(file);
+  }
+  function openBg(){ applyBg(); document.getElementById('bgSheet').classList.add('on'); }
+  function closeBg(){ document.getElementById('bgSheet').classList.remove('on'); }
+  (function bgSetup(){
+    applyBg();
+    var file=document.getElementById('bgFile');
+    document.getElementById('bgPick').onclick=function(){ file.click(); };
+    document.getElementById('bgClose').onclick=closeBg;
+    document.getElementById('bgSheet').addEventListener('click',function(e){ if(e.target.id==='bgSheet') closeBg(); });
+    document.getElementById('bgReset').onclick=function(){ try{localStorage.removeItem(BGK);}catch(e){} applyBg(); toast('Fondo predeterminado'); };
+    file.onchange=function(){
+      var f=file.files&&file.files[0]; if(!f) return;
+      shrink(f,function(data){
+        try{ localStorage.setItem(BGK,data); applyBg(); toast('Fondo actualizado'); closeBg(); }
+        catch(e){ toast('La imagen es muy pesada, prueba con otra'); }
+      });
+      file.value='';
+    };
+
+    /* mantener pulsado 2 segundos sobre un espacio libre del escritorio */
+    var t=null, sx=0, sy=0, zones=[document.querySelector('.desk'),document.querySelector('.pc-main')];
+    function cancel(){ clearTimeout(t); t=null; zones.forEach(function(z){ z&&z.classList.remove('pressing'); }); }
+    zones.forEach(function(z){
+      if(!z) return;
+      z.addEventListener('pointerdown',function(e){
+        if(e.target.closest('.tile,.pc-dock,.panel,a,button,input')) return;
+        sx=e.clientX; sy=e.clientY; z.classList.add('pressing');
+        t=setTimeout(function(){ cancel(); if(navigator.vibrate) navigator.vibrate(18); openBg(); },2000);
+      });
+      z.addEventListener('pointermove',function(e){ if(t && Math.hypot(e.clientX-sx,e.clientY-sy)>10) cancel(); });
+      ['pointerup','pointercancel','pointerleave'].forEach(function(n){ z.addEventListener(n,cancel); });
+      z.addEventListener('contextmenu',function(e){ if(!e.target.closest('.tile')) e.preventDefault(); });
+    });
+
+    /* botón retroceso */
+    document.getElementById('back').onclick=function(){
+      if(document.referrer && history.length>1) history.back(); else location.href='/';
+    };
+  })();
+})();
+</script>
+<script>
+(function(){
+  document.addEventListener('click',function(ev){
+    var a=ev.target.closest && ev.target.closest('a[href]');
+    if(!a) return;
+    var href=a.getAttribute('href');
+    if(!href || href.charAt(0)==='#' || a.target==='_blank') return;
+    if(href.indexOf('http')===0) return;
+    ev.preventDefault();
+    document.body.classList.add('page-out');
+    setTimeout(function(){ location.href=href; },170);
+  });
+})();
+
+  /* ---------- Menú de tres puntos ---------- */
+
+  /* ---------- pulsación de medio segundo en el fondo del escritorio ---------- */
+  (function pressFondo(){
+    var t=null, movido=false, x0=0, y0=0;
+    function cancelar(){ if(t){ clearTimeout(t); t=null; } }
+    function esInterfaz(tg){
+      return tg && tg.closest && (tg.closest('.tile')||tg.closest('.top')||tg.closest('.fsheet')||
+        tg.closest('.tabbar')||tg.closest('.taskbar')||tg.closest('.rec-fab'));
+    }
+    document.addEventListener('pointerdown',function(ev){
+      if(esInterfaz(ev.target)) return;
+      movido=false; x0=ev.clientX; y0=ev.clientY; cancelar();
+      t=setTimeout(function(){
+        t=null;
+        if(!movido){ if(navigator.vibrate){ try{navigator.vibrate(10)}catch(e){} } window.DESK.openBg(); }
+      },500);
+    },true);
+    document.addEventListener('pointermove',function(ev){
+      if(Math.abs(ev.clientX-x0)>10||Math.abs(ev.clientY-y0)>10){ movido=true; cancelar(); }
+    },true);
+    document.addEventListener('pointerup',cancelar,true);
+    document.addEventListener('pointercancel',cancelar,true);
+    document.addEventListener('contextmenu',function(ev){
+      if(esInterfaz(ev.target)) return;
+      ev.preventDefault(); window.DESK.openBg();
+    });
+  })();
+
+  /* ---------- cableado de las ventanas nuevas ---------- */
+  (function wiring(){
+    var r=document.getElementById('recents');
+    if(r) r.addEventListener('click',function(e){ if(e.target.id==='recents') window.DESK.cerrarRecientes(); });
+    var rc=document.getElementById('recClose'); if(rc) rc.onclick=function(){ window.DESK.cerrarRecientes(); };
+    var rf=document.getElementById('recFab'); if(rf) rf.onclick=function(){ window.DESK.abrirRecientes(); };
+
+    var am=document.getElementById('appMenu');
+    var amc=document.getElementById('amClose'); if(amc) amc.onclick=function(){ window.DESK.cerrarMenuIcono(); };
+    if(am) am.addEventListener('click',function(e){ if(e.target.id==='appMenu') window.DESK.cerrarMenuIcono(); });
+    document.querySelectorAll('[data-iam]').forEach(function(b){
+      b.onclick=function(){
+        var accion=b.dataset.iam, s=window.DESK.iconoActual();
+        window.DESK.cerrarMenuIcono();
+        if(!s) return;
+        if(accion==='abrir'){ window.DESK.enfocar(s); }
+        else if(accion==='quitar'){ quitarDelEscritorio(s); }
+      };
+    });
+
+    var sy=null, sx=null;
+    document.addEventListener('touchstart',function(e){
+      if(e.touches.length!==1) return;
+      var t=e.touches[0];
+      if(t.clientY > window.innerHeight-40){ sy=t.clientY; sx=t.clientX; } else { sy=null; }
+    },{passive:true});
+    document.addEventListener('touchmove',function(e){
+      if(sy===null) return;
+      var t=e.touches[0];
+      if(sy-t.clientY>45 && Math.abs(t.clientX-(sx||0))<60){ sy=null; window.DESK.abrirRecientes(); }
+    },{passive:true});
+    document.addEventListener('touchend',function(){ sy=null; },{passive:true});
+
+    window.DESK.renderTareas();
+    setInterval(function(){ window.DESK.renderTareas(); },4000);
+  })();
+
+  function quitarDelEscritorio(slug){
+    try{
+      var l=(window.DESK?window.DESK.getItems():[]).filter(function(it){ return !(it.t==='app' && it.s===slug); });
+      /* Sincroniza con la tienda: el botón vuelve a "Instalar".
+         No se borran los datos de la app ni se cierra ninguna sesión abierta. */
+      try{
+        var raw=localStorage.getItem('dgtech.installed');
+        if(raw!==null){ var ins=JSON.parse(raw).filter(function(x){return x!==slug;}); localStorage.setItem('dgtech.installed',JSON.stringify(ins)); }
+        var lib=JSON.parse(localStorage.getItem('dgtech.library')||'[]').filter(function(a){return a.slug!==slug;});
+        localStorage.setItem('dgtech.library',JSON.stringify(lib));
+      }catch(e){}
+      if(window.DESK){ window.DESK.setItems(l); window.DESK.save(); window.DESK.render(); window.DESK.toast('Aplicación quitada del escritorio'); }
+    }catch(e){}
+  }
+
+  /* Si la tienda instala o quita una app en otra pestaña, el escritorio se actualiza. */
+  window.addEventListener('storage',function(ev){
+    if(ev.key==='dgtech.installed'||ev.key==='dg.desk.v2'){
+      try{ if(window.DESK){ window.DESK.reload(); } }catch(e){}
+    }
+  });
+
+  (function(){
+    var sheet=document.getElementById('deskMenu');
+    var btn=document.getElementById('more');
+    var close=document.getElementById('menuClose');
+    if(!sheet||!btn) return;
+    function open(){ sheet.classList.add('on'); }
+    function shut(){ sheet.classList.remove('on'); }
+    btn.onclick=open;
+    if(close) close.onclick=shut;
+    sheet.addEventListener('click',function(e){ if(e.target===sheet) shut(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') shut(); });
+    sheet.querySelectorAll('[data-act]').forEach(function(b){
+      b.onclick=function(){
+        var a=b.dataset.act;
+        shut();
+        if(a==='fondo'){ setTimeout(function(){ if(typeof openBg==='function') openBg(); },240); }
+        else if(a==='reset'){ try{localStorage.removeItem(BGK);}catch(e){} if(typeof applyBg==='function') applyBg(); if(typeof toast==='function') toast('Fondo predeterminado'); }
+        else if(a==='orden'){ try{ items.sort(function(x,y){ var nx=(x.t==='app'?nameOf(x.s):x.name)||''; var ny=(y.t==='app'?nameOf(y.s):y.name)||''; return nx.localeCompare(ny); }); saveState(); render(); if(typeof toast==='function') toast('Iconos ordenados'); }catch(e){} }
+        else if(a==='tienda'){ location.href='/tienda/'; }
+        else if(a==='admin'){ location.href='/#/admin'; }
+      };
+    });
+  })();
+
+  /* ---------- Escritorio PC: datos del panel y accesos del sistema ---------- */
+  (function pcPremium(){
+    function esc(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+    function pintarListas(){
+      var nuevo=document.getElementById('newList'), ia=document.getElementById('iaList');
+      if(!nuevo && !ia) return;
+      fetch('/api/apps').then(function(r){ return r.json(); }).then(function(d){
+        var apps=(d.apps||[]);
+        var instaladas=[]; try{ instaladas=JSON.parse(localStorage.getItem('dgtech.installed')||'[]'); }catch(e){}
+        var cd=document.getElementById('cntDisp'), ci=document.getElementById('cntInst');
+        if(cd) cd.textContent=apps.length;
+        if(ci) ci.textContent=instaladas.length;
+
+        var fila=function(a){
+          var icon='/apps/'+a.slug+'/icon-192.png';
+          return '<a class="smart-app" href="/tienda/#/app/'+esc(a.slug)+'">'+
+            '<img src="'+icon+'" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'em\',textContent:\''+(a.iconEmoji||'•')+'\'}))">'+
+            '<span><b>'+esc(a.name)+'</b><i>'+esc(a.tagline||a.category||'')+'</i></span></a>';
+        };
+        /* sin duplicados: cada app aparece una sola vez en cada bloque */
+        var vistos={};
+        var nuevas=apps.filter(function(a){ if(vistos[a.slug]) return false; vistos[a.slug]=1; return !instaladas.includes(a.slug); }).slice(0,3);
+        if(!nuevas.length) nuevas=apps.slice(0,3);
+        var vistos2={};
+        var rec=apps.filter(function(a){ if(vistos2[a.slug]) return false; vistos2[a.slug]=1; return a.slug!=='pedipos'; }).slice(0,2);
+        if(nuevo) nuevo.innerHTML=nuevas.map(fila).join('');
+        if(ia) ia.innerHTML=rec.map(fila).join('');
+      }).catch(function(){});
+    }
+
+    function extras(){
+      var g=document.getElementById('pcGrid'); if(!g) return;
+      if(g.querySelector('[data-extra]')) return;
+      var defs=[
+        {k:'calendario',n:'Calendario',e:'',acc:function(){ var d=new Date(); alert('Hoy es '+d.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})); }},
+        {k:'negocio',n:'Tienda',e:'🏪',acc:function(){ location.href='/tienda/'; }},
+        {k:'admin',n:'Panel Admin',e:'⚙️',acc:function(){ location.href='/tienda/#/admin'; }},
+        {k:'ubicacion',n:'Panel Admin',e:'📍',acc:function(){ location.href='/tienda/#/admin'; }},
+        {k:'mapa',n:'Mapa',e:'🗺️',acc:function(){ window.open('https://www.google.com/maps','_blank'); }}
+      ];
+      defs.forEach(function(x){
+        var b=document.createElement('button'); b.type='button'; b.className='tile'; b.dataset.extra=x.k;
+        var box=document.createElement('div'); box.className='box';
+        var em=document.createElement('span'); em.className='emo';
+        if(x.k==='calendario'){ em.textContent=new Date().getDate(); } else { em.textContent=x.e; }
+        box.appendChild(em); b.appendChild(box);
+        var nm=document.createElement('div'); nm.className='nm'; nm.textContent=x.n; b.appendChild(nm);
+        b.onclick=x.acc;
+        g.appendChild(b);
+      });
+    }
+
+    pintarListas(); extras();
+    setInterval(function(){ pintarListas(); extras(); }, 4000);
+    /* Si el escritorio se repinta, los accesos del sistema vuelven a colocarse */
+    var g=document.getElementById('pcGrid');
+    if(g && window.MutationObserver){
+      new MutationObserver(function(){ if(!g.querySelector('[data-extra]')) extras(); }).observe(g,{childList:true});
+    }
+  })();
+
+  /* ---------- Escritorio móvil: reloj, accesos extra y panel lateral ---------- */
+  (function movilPremium(){
+    function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+    function reloj(){
+      var d=new Date(), c=document.getElementById('mClock'), f=document.getElementById('mDate');
+      if(c) c.textContent=d.toLocaleTimeString('es-DO',{hour:'numeric',minute:'2-digit',hour12:true}).replace('a. m.','a. m.');
+      if(f){ var t=d.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long'}); f.textContent=t.charAt(0).toUpperCase()+t.slice(1).replace(/ de ([a-z])/,function(m,x){return ' de '+x.toUpperCase();}); }
+    }
+    reloj(); setInterval(reloj,15000);
+
+    function extras(){
+      var g=document.getElementById('grid'); if(!g) return;
+      if(g.querySelector('[data-extra]')) return;
+      var defs=[
+        {k:'calendario',n:'Calendario',e:'',acc:function(){ var d=new Date(); alert('Hoy es '+d.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})); }},
+        {k:'negocio',n:'Tienda',e:'🏪',acc:function(){ location.href='/tienda/'; }},
+        {k:'admin',n:'Panel Admin',e:'⚙️',acc:function(){ location.href='/tienda/#/admin'; }},
+        {k:'mapa',n:'Mapa',e:'📍',acc:function(){ window.open('https://www.google.com/maps','_blank'); }}
+      ];
+      defs.forEach(function(x){
+        var b=document.createElement('button'); b.type='button'; b.className='tile'; b.dataset.extra=x.k;
+        var box=document.createElement('div'); box.className='box';
+        var em=document.createElement('span'); em.className='emo';
+        em.textContent = x.k==='calendario' ? new Date().getDate() : x.e;
+        box.appendChild(em); b.appendChild(box);
+        var nm=document.createElement('div'); nm.className='nm'; nm.textContent=x.n; b.appendChild(nm);
+        b.onclick=x.acc; g.appendChild(b);
+      });
+    }
+    extras();
+    var g=document.getElementById('grid');
+    if(g && window.MutationObserver){ new MutationObserver(function(){ if(!g.querySelector('[data-extra]')) extras(); }).observe(g,{childList:true}); }
+
+    function datos(){
+      fetch('/api/apps').then(function(r){return r.json();}).then(function(d){
+        var apps=d.apps||[], ins=[]; try{ ins=JSON.parse(localStorage.getItem('dgtech.installed')||'[]'); }catch(e){}
+        var a=document.getElementById('mDisp'), b=document.getElementById('mInst');
+        if(a) a.textContent=apps.length; if(b) b.textContent=ins.length;
+        var l=document.getElementById('mIaList');
+        if(l) l.innerHTML=apps.slice(0,2).map(function(x){
+          return '<a class="smart-app" href="/tienda/#/app/'+esc(x.slug)+'"><img src="/apps/'+esc(x.slug)+'/icon-192.png" alt="" loading="lazy"><span><b>'+esc(x.name)+'</b><i>'+esc(x.tagline||x.category||'')+'</i></span></a>';
+        }).join('');
+      }).catch(function(){});
+    }
+    datos(); setInterval(datos,8000);
+
+    /* Panel: deslizar desde el borde derecho */
+    var panel=document.getElementById('mPanel'), scrim=document.getElementById('mScrim');
+    function abrir(){ if(panel){ panel.classList.add('on'); } if(scrim){ scrim.classList.add('on'); } }
+    function cerrar(){ if(panel){ panel.classList.remove('on'); } if(scrim){ scrim.classList.remove('on'); } }
+    if(scrim) scrim.addEventListener('click',cerrar);
+    var x0=null,y0=null,desde=false;
+    document.addEventListener('touchstart',function(e){
+      if(e.touches.length!==1) return; var t=e.touches[0];
+      x0=t.clientX; y0=t.clientY; desde = t.clientX > window.innerWidth-28;
+    },{passive:true});
+    document.addEventListener('touchmove',function(e){
+      if(x0===null) return; var t=e.touches[0], dx=t.clientX-x0, dy=Math.abs(t.clientY-y0);
+      if(desde && dx<-50 && dy<60){ x0=null; abrir(); }
+      else if(panel && panel.classList.contains('on') && dx>60 && dy<60){ x0=null; cerrar(); }
+    },{passive:true});
+    document.addEventListener('touchend',function(){ x0=null; },{passive:true});
+    window.__mPanel={abrir:abrir,cerrar:cerrar};
+  })();
+
+  /* ===== DGTech OS: iconos propios, calendario y mapa ===== */
+  (function dgIconos(){
+    var SVG={
+      calendario:'<svg class="dgi" viewBox="0 0 24 24" fill="none" stroke="#7a4a00" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff"/><path d="M3 10h18" stroke="#e8890c"/><path d="M8 3v3M16 3v3"/><rect x="7" y="13" width="4" height="4" rx="1.2" fill="#ffb020" stroke="none"/></svg>',
+      negocio:'<svg class="dgi" viewBox="0 0 24 24" fill="none" stroke="#5b3ea8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.4-4.4h13.2L20 9" fill="#fff"/><path d="M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9"/><path d="M4 9c0 1.6 1.3 2.9 3 2.9S10 10.6 10 9c0 1.6 1.3 2.9 3 2.9S16 10.6 16 9c0 1.6 1.3 2.9 3 2.9"/><rect x="9.5" y="13" width="5" height="7" rx="1" fill="#c3adf7" stroke="none"/></svg>',
+      admin:'<svg class="dgi" viewBox="0 0 24 24" fill="none" stroke="#9fc4ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="#2b4a6f"/><path d="M12 3v2.2M12 18.8V21M4.2 12H6.4M17.6 12h2.2M6.5 6.5l1.6 1.6M15.9 15.9l1.6 1.6M17.5 6.5l-1.6 1.6M8.1 15.9l-1.6 1.6"/></svg>',
+      ubicacion:'<svg class="dgi" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" fill="#fff" stroke="#0f7a63" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="#1fa98a"/></svg>',
+      mapa:'<svg class="dgi" viewBox="0 0 24 24" fill="none" stroke="#166b8c" stroke-width="1.7" stroke-linejoin="round"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z" fill="#fff"/><path d="M9 4v14M15 6v14" stroke="#8ec9e2"/><circle cx="12.5" cy="10.5" r="2" fill="#e04a4a"/></svg>'
+    };
+    var NOMBRES={negocio:'Tienda',ubicacion:'Ubicación'};
+
+    function pintar(){
+      document.querySelectorAll('.tile[data-extra]').forEach(function(t){
+        var k=t.dataset.extra, box=t.querySelector('.box');
+        if(box && SVG[k] && !box.querySelector('svg.dgi')){
+          box.innerHTML=SVG[k];
+        }
+        var nm=t.querySelector('.nm');
+        if(nm && NOMBRES[k]) nm.textContent=NOMBRES[k];
+        if(k==='calendario') t.onclick=function(e){ e.preventDefault(); abrirCal(); };
+        if(k==='mapa') t.onclick=function(e){ e.preventDefault(); abrirMapa(); };
+        if(k==='ubicacion') t.onclick=function(e){ e.preventDefault(); abrirMapa(); };
+        if(k==='negocio') t.onclick=function(e){ e.preventDefault(); location.href='/tienda/'; };
+        if(k==='admin') t.onclick=function(e){ e.preventDefault(); location.href='/tienda/#/admin'; };
+      });
+    }
+
+    /* Calendario */
+    function pintarCal(){
+      var g=document.getElementById('calGrid'); if(!g) return;
+      var hoy=new Date(), y=hoy.getFullYear(), m=hoy.getMonth();
+      var primero=new Date(y,m,1), inicio=(primero.getDay()+6)%7;
+      var dias=new Date(y,m+1,0).getDate();
+      var meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+      var t=document.getElementById('calTitulo'); if(t) t.textContent=meses[m]+' '+y;
+      var html='';
+      for(var i=0;i<inicio;i++) html+='<button class="fuera" disabled></button>';
+      for(var d=1;d<=dias;d++){
+        var es=(d===hoy.getDate());
+        html+='<button class="'+(es?'hoy':'')+'" '+(es?'':'disabled')+'>'+d+'</button>';
+      }
+      g.innerHTML=html;
+      var f=document.getElementById('calHoy');
+      if(f) f.textContent='Hoy es '+hoy.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    }
+
+    function abrirCal(){
+      pintarCal();
+      document.getElementById('dgCal').classList.add('on');
+      document.getElementById('dgScrim').classList.add('on');
+    }
+    function abrirMapa(){
+      var f=document.getElementById('mapFrame');
+      if(f && !f.src){
+        var bbox='-69.99,18.42,-69.82,18.53';
+        f.src='https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik&marker=18.4861,-69.9312';
+        document.getElementById('mapAbrir').href='https://www.openstreetmap.org/?mlat=18.4861&mlon=-69.9312#map=14/18.4861/-69.9312';
+      }
+      document.getElementById('dgMap').classList.add('on');
+      document.getElementById('dgScrim').classList.add('on');
+    }
+    function cerrarTodo(){
+      ['dgCal','dgMap'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.remove('on'); });
+      var s=document.getElementById('dgScrim'); if(s) s.classList.remove('on');
+    }
+    document.addEventListener('click',function(e){
+      var x=e.target.closest && e.target.closest('[data-cerrar]');
+      if(x){ cerrarTodo(); return; }
+      if(e.target.id==='dgScrim') cerrarTodo();
+    });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') cerrarTodo(); });
+
+    /* Gesto lateral derecho más sensible (abre al primer movimiento) */
+    var sx=null, sy=null;
+    document.addEventListener('touchstart',function(e){
+      if(e.touches.length!==1) return;
+      var t=e.touches[0];
+      if(t.clientX > window.innerWidth-46){ sx=t.clientX; sy=t.clientY; }
+    },{passive:true});
+    document.addEventListener('touchmove',function(e){
+      if(sx===null) return;
+      var t=e.touches[0];
+      var dx=t.clientX-sx, dy=Math.abs(t.clientY-sy);
+      if(dx < -14 && dy < 55){
+        sx=null;
+        if(window.__mPanel && window.__mPanel.abrir) window.__mPanel.abrir();
+      }
+    },{passive:true});
+    document.addEventListener('touchend',function(){ sx=null; },{passive:true});
+
+    pintar();
+    setInterval(pintar,1200);
+  })();
+</script>
+
+<style id="dg-css-39">
+/* ===== DGTech OS v3.9.1 ===== */
+
+/* --- 3) fuera Wi-Fi, bateria y volumen del escritorio --- */
+.pc-status .st-ic[title="Wi-Fi"],
+.pc-status .st-ic[title="Bateria"],
+.pc-status .st-ic[title="Batería"],
+.pc-status .st-ic[title="Volumen"]{display:none!important}
+
+/* --- 4) iconos originales, sin franja decorativa --- */
+.tile[data-app="planmariposa"] .box,
+.tile[data-app="claseinteractiva"] .box,
+.pc-grid .tile[data-app="planmariposa"] .box,
+.pc-grid .tile[data-app="claseinteractiva"] .box{
+  background:transparent!important;box-shadow:none!important}
+.tile[data-app="planmariposa"] .box img,
+.tile[data-app="claseinteractiva"] .box img{
+  width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
+.pc-grid .tile[data-app="planmariposa"] .box img,
+.pc-grid .tile[data-app="claseinteractiva"] .box img{border-radius:19px}
+
+/* tile duplicado de Panel Admin (el del pin): se oculta para no tener dos iguales */
+.tile[data-extra="ubicacion"]{display:none!important}
+/* paneles viejos del origen: quedaban justo debajo del alto de la pantalla y
+   asomaban al deslizar. Ahora viven en la ventana nueva, asi que se ocultan. */
+#dgCal,#dgMap,.dg-cal,.dg-map{display:none!important;visibility:hidden!important}
+
+/* --- 1 y 2) ventana modal deslizable --- */
+.dgwin{position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(8,12,20,.46);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  opacity:0;transition:opacity .22s ease;overscroll-behavior:contain}
+.dgwin.on{display:flex;opacity:1}
+.dgwin-sheet{position:relative;display:flex;flex-direction:column;width:100%;height:100%;
+  background:#fff;border-radius:0;overflow:hidden;
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.22,.9,.3,1);
+  box-shadow:0 -18px 48px rgba(8,12,20,.34);will-change:transform}
+.dgwin.on .dgwin-sheet{transform:translateY(0)}
+.dgwin-head{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px;
+  background:#fff;border-bottom:1px solid #e8ecf1}
+.dgwin-grab{position:absolute;left:50%;top:6px;width:42px;height:4px;border-radius:99px;
+  background:#d7dde5;transform:translateX(-50%)}
+.dgwin-head h3{margin:0;font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.01em}
+.dgwin-head .dgwin-x{margin-left:auto;flex:none;width:38px;height:38px;border:0;border-radius:12px;
+  background:#f1f4f8;color:#334155;font-size:19px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.dgwin-head .dgwin-x:active{transform:scale(.94)}
+.dgwin-body{flex:1;min-height:0;position:relative;background:#f6f8fb}
+.dgwin-body iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.dgwin-body .dgcal{position:absolute;inset:0;overflow:auto;padding:16px 14px 22px;background:#fff}
+
+/* calendario */
+.dgcal-hoy{font-size:13px;font-weight:800;color:#64748b;text-transform:capitalize;margin:0 0 12px}
+.dgcal-mes{font-size:19px;font-weight:800;color:#0f172a;margin:0 0 12px;text-transform:capitalize}
+.dgcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dgcal-d{font-size:11px;font-weight:800;color:#94a3b8;text-align:center;padding:4px 0;text-transform:uppercase}
+.dgcal-c{aspect-ratio:1;display:grid;place-items:center;border-radius:12px;font-size:14px;font-weight:600;color:#1e293b;background:#f6f8fb}
+.dgcal-c.vacia{background:transparent}
+.dgcal-c.hoy{background:#0b4bd6;color:#fff;font-weight:800;box-shadow:0 8px 18px rgba(11,75,214,.32)}
+
+@media (min-width:1024px){
+  .dgwin{align-items:center}
+  .dgwin-sheet{width:min(1180px,86vw);min-width:50vw;height:min(88vh,900px);border-radius:22px}
+  .dgwin-head{padding:16px 20px}
+  .dgwin-head h3{font-size:17px}
+  .dgwin-grab{display:none}
+}
+</style>
+<script id="dg-js-39">
+(function(){
+  if(window.__dgOS39) return; window.__dgOS39=1;
+  var hoy = new Date();
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  var cont = document.createElement('div');
+  cont.className='dgwin'; cont.id='dgwin'; cont.setAttribute('role','dialog'); cont.setAttribute('aria-modal','true');
+  cont.innerHTML='<div class="dgwin-sheet" id="dgwinSheet">'+
+    '<div class="dgwin-grab"></div>'+
+    '<div class="dgwin-head"><h3 id="dgwinT">Ventana</h3><button type="button" class="dgwin-x" id="dgwinX" aria-label="Cerrar">&#10005;</button></div>'+
+    '<div class="dgwin-body" id="dgwinB"></div></div>';
+  function montar(){ if(!cont.parentNode) document.body.appendChild(cont); }
+  if(document.body) montar(); else document.addEventListener('DOMContentLoaded',montar);
+
+  var abierta=false, foco=null;
+  function cerrar(){
+    if(!abierta) return;
+    abierta=false; cont.classList.remove('on');
+    document.documentElement.style.overflow=''; document.body.style.overflow='';
+    var b=document.getElementById('dgwinB'); if(b) setTimeout(function(){ if(!abierta) b.innerHTML=''; },320);
+    if(foco && foco.focus) try{ foco.focus(); }catch(e){}
+  }
+  function abrir(o){
+    montar();
+    var t=document.getElementById('dgwinT'), b=document.getElementById('dgwinB');
+    t.textContent=o.t||'DGTech OS';
+    if(o.url){
+      b.innerHTML='<iframe src="'+esc(o.url)+'" title="'+esc(o.t)+'" allow="clipboard-read; clipboard-write; fullscreen; geolocation"></iframe>';
+    } else {
+      b.innerHTML=o.html||'';
+    }
+    foco=document.activeElement;
+    abierta=true; cont.classList.add('on');
+    document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
+  }
+
+  document.getElementById('dgwinX').addEventListener('click',cerrar);
+  cont.addEventListener('click',function(e){ if(e.target===cont) cerrar(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') cerrar(); });
+  /* deslizar el asa hacia abajo cierra */
+  (function(){
+    var y0=null, s=document.getElementById('dgwinSheet');
+    s.addEventListener('touchstart',function(e){ if(window.innerWidth>=1024) return; var t=e.touches[0]; if(t) y0=t.clientY; },{passive:true});
+    s.addEventListener('touchmove',function(e){
+      if(y0==null) return; var t=e.touches[0]; if(!t) return;
+      var d=t.clientY-y0; if(d>0) s.style.transform='translateY('+d+'px)';
+    },{passive:true});
+    s.addEventListener('touchend',function(){
+      if(y0==null) return; var m=/translateY\(([-0-9.]+)px\)/.exec(s.style.transform||'');
+      var d=m?parseFloat(m[1]):0; s.style.transform=''; y0=null; if(d>110) cerrar();
+    });
+  })();
+
+  function calendario(){
+    var d=new Date(), a=d.getFullYear(), mes=d.getMonth();
+    var dias=['dom','lun','mar','mie','jue','vie','sab'];
+    var primero=new Date(a,mes,1).getDay(), total=new Date(a,mes+1,0).getDate();
+    var celdas='';
+    for(var i=0;i<primero;i++) celdas+='<div class="dgcal-c vacia"></div>';
+    for(var n=1;n<=total;n++){
+      var es=(n===d.getDate())?' hoy':'';
+      celdas+='<div class="dgcal-c'+es+'">'+n+'</div>';
+    }
+    var largo=d.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    var nombreMes=d.toLocaleDateString('es-DO',{month:'long',year:'numeric'});
+    return '<div class="dgcal">'+
+      '<p class="dgcal-hoy">Hoy es '+esc(largo)+'</p>'+
+      '<p class="dgcal-mes">'+esc(nombreMes)+'</p>'+
+      '<div class="dgcal-grid">'+dias.map(function(x){return '<div class="dgcal-d">'+x+'</div>';}).join('')+celdas+'</div>'+
+      '</div>';
+  }
+
+  var MAPA='https://www.openstreetmap.org/export/embed.html?bbox=-70.0600%2C18.4000%2C-69.8000%2C18.5600&layer=mapnik&marker=18.4861%2C-69.9312';
+
+  var DESTINO={negocio:'Tienda',admin:'Panel Admin',ubicacion:'Panel Admin',calendario:'Calendario',mapa:'Mapa'};
+  function abrirPorClave(k){
+    if(k==='negocio') abrir({t:'Tienda',url:'/tienda/'});
+    else if(k==='admin'||k==='ubicacion') abrir({t:'Panel Admin',url:'/tienda/#/admin'});
+    else if(k==='calendario') abrir({t:'Calendario',html:calendario()});
+    else if(k==='mapa') abrir({t:'Mapa',url:MAPA});
+  }
+  window.DGOS={abrir:abrir,cerrar:cerrar};
+
+  /* Solo la barra de acceso rapido abre ventana. La barra de navegacion pequena
+     (dock, menu de navegacion, panel lateral y barra de tareas) sigue igual que siempre. */
+  var _ultT=0,_ultK='';
+  function toqueExtra(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-extra]'):null;
+    if(!el) return;
+    if(el.closest('#pcDock,.pc-dock,.dg-navmenu,#taskbar,.taskbar,#mPanel,#mEdge,.m-panel,.m-edge')) return;
+    if(!el.closest('#pcGrid,#grid')) return;
+    var k=el.getAttribute('data-extra');
+    if(!DESTINO[k]) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var ahora=Date.now();
+    if(k===_ultK && ahora-_ultT<450) return;   /* el toque ya abrio: no se repite */
+    _ultT=ahora; _ultK=k;
+    abrirPorClave(k);
+  }
+  document.addEventListener('click',toqueExtra,true);
+  document.addEventListener('touchend',toqueExtra,true);
+})();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
+</html>
