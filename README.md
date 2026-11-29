@@ -2,10 +2,10 @@
 
 Escritorio, tienda de aplicaciones y panel administrativo de DGTech, publicados como **Cloudflare Pages**.
 
-- **Sitio en vivo:** https://tienda-dgtech.pages.dev
-- **Escritorio:** https://tienda-dgtech.pages.dev/escritorio
-- **Tienda (PWA):** https://tienda-dgtech.pages.dev/tienda/
-- **Panel (PWA):** https://tienda-dgtech.pages.dev/panel/
+- **Sitio en vivo:** https://os-dgtech.pages.dev
+- **Escritorio:** https://os-dgtech.pages.dev/escritorio
+- **Tienda (PWA):** https://os-dgtech.pages.dev/tienda/
+- **Panel (PWA):** https://os-dgtech.pages.dev/panel/
 
 ## Qué hay aquí
 
@@ -13,7 +13,7 @@ Escritorio, tienda de aplicaciones y panel administrativo de DGTech, publicados 
 |---|---|
 | `index.html`, `escritorio/` | Escritorio de DGTech OS |
 | `tienda/` | Tienda de aplicaciones, instalable como app propia |
-| `panel/` | Panel administrativo, instalable como app propia |
+| `panel/` | Panel administrativo (abre directo en `#/admin`), instalable como app propia |
 | `_worker.js` | Capa de rutas: reenvía `/api/*` y `/apps/*` al backend y sirve los archivos estáticos |
 
 Cada aplicación instalable lleva su `manifest.webmanifest`, su `sw.js` y sus iconos
@@ -23,7 +23,7 @@ Cada aplicación instalable lleva su `manifest.webmanifest`, su `sw.js` y sus ic
 
 ```bash
 npm i -g wrangler
-wrangler pages deploy . --project-name=tienda-dgtech --branch=main
+wrangler pages deploy . --project-name=os-dgtech --branch=main
 ```
 
 El catálogo de la tienda se sirve desde el backend real; `_worker.js` le suma las fichas
