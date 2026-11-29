@@ -1,12 +1,69 @@
 /* DGTech OS en Pages (modo avanzado).
-   - /api/*  se reenvia al backend real y se le suman las apps nuevas al catalogo.
+   - /api/*  se reenvia al backend real; el catalogo se ajusta aqui (altas y bajas).
    - /apps/* se reenvia al worker para servir las aplicaciones instalables.
    - todo lo demas se sirve desde los archivos estaticos del proyecto. */
 
 const ORIGEN = 'https://tienda-v33.domingoguerra688.workers.dev';
 const PAGES = 'https://os-dgtech.pages.dev';
 
-const APPS_NUEVAS = [
+/* Fuera del catalogo: la tienda y el panel ya no se reparten como apps sueltas
+   y estas dos se retiraron por decision del dueno. */
+const FUERA = ['planmariposa', 'claseinteractiva'];
+
+/* Fichas propias de esta capa. */
+const PROPIAS = [
+  {
+    slug: 'pedipos',
+    iconUrl: '/icons/pedipos.png',
+    appUrl: '/apps/pedipos/',
+    installUrl: '/apps/pedipos/?instalar=1',
+  },
+  {
+    slug: 'planapp',
+    name: 'PlanApp',
+    category: 'Educación',
+    developer: 'DGTech',
+    tagline: 'Panel docente: planificación, asistencia y boletines.',
+    description: 'PlanApp reune la planificacion mensual, la asistencia, las calificaciones y los boletines del docente en un solo panel, alineado al curriculo oficial del Ministerio de Educacion. Se instala y funciona como aplicacion independiente.',
+    iconUrl: '/icons/planapp.png',
+    iconEmoji: '🎓',
+    emoji: '🎓',
+    appUrl: 'https://mingo20.github.io/colegio-reformado-esperanza/',
+    installUrl: 'https://mingo20.github.io/colegio-reformado-esperanza/',
+    previewUrl: 'https://mingo20.github.io/colegio-reformado-esperanza/',
+    downloadUrl: 'https://mingo20.github.io/colegio-reformado-esperanza/',
+    platforms: ['Android', 'iOS', 'PC'],
+    verified: true,
+    installs: 0,
+    rating: 0,
+    ratingCount: 0,
+    featured: true,
+    status: 'approved',
+    available: true,
+  },
+  {
+    slug: 'firmabal',
+    name: 'FirmAbal',
+    category: 'Gestión',
+    developer: 'DGTech',
+    tagline: 'Captura territorial de afiliaciones con lectura de cédula.',
+    description: 'FirmAbal digitaliza la captura de afiliaciones en campo: lee la cedula, valida los datos y guarda cada registro aunque no haya internet, para sincronizarlo despues. Funciona como aplicacion instalable en el telefono o la tableta.',
+    iconUrl: '/icons/firmabal.png',
+    iconEmoji: '✍️',
+    emoji: '✍️',
+    appUrl: 'https://mingo20.github.io/firmabal-pwa/',
+    installUrl: 'https://mingo20.github.io/firmabal-pwa/',
+    previewUrl: 'https://mingo20.github.io/firmabal-pwa/',
+    downloadUrl: 'https://mingo20.github.io/firmabal-pwa/',
+    platforms: ['Android', 'iOS', 'PC'],
+    verified: true,
+    installs: 0,
+    rating: 0,
+    ratingCount: 0,
+    featured: true,
+    status: 'approved',
+    available: true,
+  },
   {
     slug: 'tienda',
     name: 'DGTech Tienda',
@@ -14,46 +71,85 @@ const APPS_NUEVAS = [
     developer: 'DGTech',
     tagline: 'Toda la tienda de aplicaciones DGTech en su propia app.',
     description: 'Catalogo completo de aplicaciones DGTech: descubre, instala y actualiza las apps del ecosistema desde un solo lugar. Se instala en Android, iPhone y PC y funciona sin conexion.',
-    iconUrl: null,
-    iconEmoji: '\u{1F6CD}',
+    iconUrl: '/icons/tienda.png',
+    iconEmoji: '🛍',
+    emoji: '🛍',
     appUrl: '/tienda/',
     installUrl: '/tienda/?instalar=1',
     previewUrl: '/tienda/',
+    downloadUrl: PAGES + '/tienda/',
     platforms: ['Android', 'iOS', 'PC'],
     verified: true,
     installs: 0,
     rating: 0,
     ratingCount: 0,
-    featured: true,
+    featured: false,
     status: 'approved',
     available: true,
-    emoji: '\u{1F6CD}',
-    downloadUrl: PAGES + '/tienda/',
   },
   {
     slug: 'panel',
     name: 'DGTech Panel',
-    category: 'Negocios',
+    category: 'Gestión',
     developer: 'DGTech',
     tagline: 'Administra apps, clientes y licencias desde el telefono.',
     description: 'Panel administrativo de DGTech Store: revisa apps publicadas, clientes, licencias y resumen del negocio. Se instala como aplicacion independiente y funciona sin conexion.',
-    iconUrl: null,
-    iconEmoji: '\u{1F39B}',
+    iconUrl: '/icons/panel.png',
+    iconEmoji: '🎛',
+    emoji: '🎛',
     appUrl: '/panel/',
     installUrl: '/panel/?instalar=1',
     previewUrl: '/panel/',
+    downloadUrl: PAGES + '/panel/',
     platforms: ['Android', 'iOS', 'PC'],
     verified: true,
     installs: 0,
     rating: 0,
     ratingCount: 0,
-    featured: true,
+    featured: false,
     status: 'approved',
     available: true,
-    emoji: '\u{1F39B}',
-    downloadUrl: PAGES + '/panel/',
   },
 ];
+
+function ficha(app) {
+  return Object.assign({
+    slug: app.slug,
+    name: app.name,
+    category: app.category || 'Aplicaciones',
+    developer: 'DGTech',
+    tagline: app.tagline || '',
+    description: app.description || '',
+    iconUrl: app.iconUrl || null,
+    iconEmoji: app.iconEmoji || '📦',
+    emoji: app.emoji || '📦',
+    appUrl: app.appUrl,
+    installUrl: app.installUrl || app.appUrl,
+    previewUrl: app.previewUrl || app.appUrl,
+    downloadUrl: app.downloadUrl || app.appUrl,
+    platforms: app.platforms || ['Android', 'iOS', 'PC'],
+    verified: app.verified !== false,
+    installs: app.installs || 0,
+    rating: app.rating || 0,
+    ratingCount: app.ratingCount || 0,
+    featured: !!app.featured,
+    status: app.status || 'approved',
+    available: true,
+  }, {});
+}
+
+/* Mezcla el catalogo del backend con las fichas propias. */
+function catalogo(base) {
+  const lista = (Array.isArray(base) ? base : [])
+    .filter((a) => a && a.slug && FUERA.indexOf(a.slug) === -1)
+    .map((a) => {
+      const p = PROPIAS.find((x) => x.slug === a.slug);
+      return p ? Object.assign({}, a, p) : a;
+    });
+  const hay = new Set(lista.map((a) => a.slug));
+  for (const app of PROPIAS) if (!hay.has(app.slug)) lista.push(ficha(app));
+  return lista;
+}
 
 function json(datos, status = 200) {
   return new Response(JSON.stringify(datos), {
@@ -91,27 +187,24 @@ export default {
       }
 
       if (ruta === '/api/apps') {
-        const lista = Array.isArray(datos.apps) ? datos.apps : [];
-        const hay = new Set(lista.map((a) => a && a.slug));
-        for (const app of APPS_NUEVAS) if (!hay.has(app.slug)) lista.push(app);
-        return json(Object.assign({}, datos, { apps: lista }));
+        return json(Object.assign({}, datos, { apps: catalogo(datos.apps) }));
       }
 
       if (ruta === '/api/caps') {
         const fila = (app) => ({
           slug: app.slug,
           capabilities: JSON.stringify({ ia: ['chat'], expone: [], requiere: ['offline'] }),
-          download_url: app.downloadUrl,
+          download_url: app.downloadUrl || app.appUrl,
         });
         const slug = url.searchParams.get('slug');
         if (slug) {
-          const propia = APPS_NUEVAS.find((a) => a.slug === slug);
+          const propia = PROPIAS.find((a) => a.slug === slug);
           return propia ? json({ data: fila(propia) }) : res;
         }
         const base = Array.isArray(datos.data) ? datos.data : (datos.data ? [datos.data] : []);
         const hay = new Set(base.map((x) => x && x.slug));
-        for (const app of APPS_NUEVAS) if (!hay.has(app.slug)) base.push(fila(app));
-        return json(Object.assign({}, datos, { data: base }));
+        for (const app of PROPIAS) if (!hay.has(app.slug)) base.push(fila(app));
+        return json(Object.assign({}, datos, { data: base.filter((x) => x && FUERA.indexOf(x.slug) === -1) }));
       }
 
       return res;

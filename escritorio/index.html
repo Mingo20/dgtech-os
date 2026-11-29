@@ -633,6 +633,13 @@
     return '/icons/'+a.slug+'.png';
   }
   function appBySlug(s){ return apps.filter(function(a){return a.slug===s})[0]; }
+  /* Direccion real de cada app: la del catalogo; si no viene, la ruta interna /apps/<slug>/. */
+  function urlDe(slug){
+    var a=appBySlug(slug);
+    var u=a&&(a.appUrl||a.app_url||a.installUrl||a.previewUrl);
+    if(u) return u;
+    return '/apps/'+slug+'/';
+  }
   function loadState(){
     try{ var d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&Array.isArray(d.items)) return d.items; }catch(e){}
     return null;
@@ -700,7 +707,12 @@
 
   function render(){
     var term=q.trim().toLowerCase();
-    var list=items;
+    /* Tienda y Panel son aplicaciones independientes: no se muestran como iconos del escritorio. */
+    var list=items.filter(function(it){
+      if(it.t!=='app') return true;
+      if(it.s==='tienda'||it.s==='panel') return false;   /* apps independientes */
+      return !!appBySlug(it.s);                            /* fuera las que ya no estan en el catalogo */
+    });
     if(term){
       list=[];
       items.forEach(function(it){
@@ -724,8 +736,8 @@
     registrarAbierta(slug);
     /* Cada app vive en su propia ventana con nombre fijo: si ya estaba abierta, se reutiliza. */
     var w=null;
-    try{ w=window.open('/'+slug+'/','dgapp_'+slug); }catch(e){ w=null; }
-    if(!w){ location.href='/'+slug+'/'; }
+    try{ w=window.open(urlDe(slug),'dgapp_'+slug); }catch(e){ w=null; }
+    if(!w){ location.href=urlDe(slug); }
     renderTareas();
   }
 
@@ -758,7 +770,7 @@
   }
   function enfocar(slug){
     registrarAbierta(slug);
-    var w=null; try{ w=window.open('/'+slug+'/','dgapp_'+slug); }catch(e){ w=null; }
+    var w=null; try{ w=window.open(urlDe(slug),'dgapp_'+slug); }catch(e){ w=null; }
     if(!w) location.href='/'+slug+'/';
     renderTareas();
   }
@@ -1178,7 +1190,7 @@
         if(ci) ci.textContent=instaladas.length;
 
         var fila=function(a){
-          var icon='/apps/'+a.slug+'/icon-192.png';
+          var icon=a.iconUrl||('/icons/'+a.slug+'.png');
           return '<a class="smart-app" href="/tienda/#/app/'+esc(a.slug)+'">'+
             '<img src="'+icon+'" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'em\',textContent:\''+(a.iconEmoji||'•')+'\'}))">'+
             '<span><b>'+esc(a.name)+'</b><i>'+esc(a.tagline||a.category||'')+'</i></span></a>';
@@ -1199,9 +1211,6 @@
       if(g.querySelector('[data-extra]')) return;
       var defs=[
         {k:'calendario',n:'Calendario',e:'',acc:function(){ var d=new Date(); alert('Hoy es '+d.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})); }},
-        {k:'negocio',n:'Tienda',e:'🏪',acc:function(){ location.href='/tienda/'; }},
-        {k:'admin',n:'Panel Admin',e:'⚙️',acc:function(){ location.href='/tienda/#/admin'; }},
-        {k:'ubicacion',n:'Panel Admin',e:'📍',acc:function(){ location.href='/tienda/#/admin'; }},
         {k:'mapa',n:'Mapa',e:'🗺️',acc:function(){ window.open('https://www.google.com/maps','_blank'); }}
       ];
       defs.forEach(function(x){
@@ -1240,8 +1249,6 @@
       if(g.querySelector('[data-extra]')) return;
       var defs=[
         {k:'calendario',n:'Calendario',e:'',acc:function(){ var d=new Date(); alert('Hoy es '+d.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})); }},
-        {k:'negocio',n:'Tienda',e:'🏪',acc:function(){ location.href='/tienda/'; }},
-        {k:'admin',n:'Panel Admin',e:'⚙️',acc:function(){ location.href='/tienda/#/admin'; }},
         {k:'mapa',n:'Mapa',e:'📍',acc:function(){ window.open('https://www.google.com/maps','_blank'); }}
       ];
       defs.forEach(function(x){
@@ -1561,6 +1568,26 @@
   /* La etiqueta del escritorio se llama DGTech OS y solo se ve en PC horizontal */
   .m-badge{display:none!important}
   @media (max-width:1023px){ .pc-badge{display:none!important} }
+
+  /* El clima vive en la barra del sistema del dispositivo: se oculta aqui */
+  .m-weather{display:none!important}
+
+  /* --- ventanas: entrada y salida suaves, sin cortes --- */
+  .dgwin{display:flex!important;visibility:hidden;pointer-events:none;opacity:0;
+    transition:opacity .28s ease, visibility 0s linear .46s;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .dgwin.on{visibility:visible;pointer-events:auto;opacity:1;
+    transition:opacity .28s ease, visibility 0s linear 0s}
+  .dgwin-sheet{transform:translateY(100%) scale(.98);opacity:.55;transform-origin:50% 100%;
+    transition:transform .5s cubic-bezier(.16,1,.3,1), opacity .34s ease;will-change:transform,opacity}
+  .dgwin.on .dgwin-sheet{transform:translateY(0) scale(1);opacity:1}
+  @media (min-width:1024px){
+    .dgwin-sheet{transform:translateY(20px) scale(.96)}
+    .dgwin.on .dgwin-sheet{transform:none}
+  }
+  .fsheet .card{animation:dgUp .44s cubic-bezier(.16,1,.3,1) both}
+  @keyframes dgUp{from{transform:translateY(26px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+  .tile .box{transition:transform .22s cubic-bezier(.16,1,.3,1), box-shadow .22s ease}
   /* El boton flotante de navegacion ya no hace falta */
   #recFab{display:none!important}
 </style>

@@ -46,6 +46,20 @@ function toast(msg) {
   }, 2600);
 }
 
+
+/* Si el escritorio quita o agrega una app en otra pestaña, el boton de la ficha se ajusta solo. */
+window.addEventListener('storage', function (e) {
+  if (e.key !== 'dgtech.installed' && e.key !== 'dg.desk.v2') return;
+  try {
+    var b = document.getElementById('install-btn');
+    if (!b || !b.dataset || !b.dataset.slug) return;
+    var dentro = lib.has(b.dataset.slug);
+    b.classList.toggle('done', dentro);
+    var l = b.querySelector('.bi-label');
+    if (l) l.textContent = dentro ? 'Abrir en mi escritorio' : 'Instalar'; /* instalar-etiqueta */
+  } catch (err) {}
+});
+
 /* Biblioteca local */
 const lib = {
   key: 'dgtech.library',
@@ -115,7 +129,7 @@ function iconOf(app, extra = '') {
   const slug = esc(app.slug);
   const emoji = esc(app.emoji || '\u{1F4E6}');
   return '<span class="appicon ' + extra + '" data-emoji="' + emoji + '">' +
-    '<img src="/apps/' + slug + '/icon-192.png" alt="' + esc(app.name) + '" loading="lazy"' +
+    '<img src="' + esc(app.iconUrl || ('/icons/' + slug + '.png')) + '" alt="' + esc(app.name) + '" loading="lazy"' +
     ' onerror="if(!this.dataset.n){this.dataset.n=1;this.src=\'/apps/' + slug + '/img/logo-192.png\';}' +
     'else{this.remove();if(this.parentNode)this.parentNode.classList.add(\'sin-icono\');}">' +
     '</span>';
@@ -136,10 +150,29 @@ const installed = {
   save(list) { try { localStorage.setItem(this.key, JSON.stringify([...new Set(list)])); } catch (e) {} },
   ensure() {
     let l = this.all();
-    if (l === null) { l = (state.apps || []).map((a) => a.slug); this.save(l); }
+    if (l === null) {
+      /* Lo instalado es exactamente lo que hay en el escritorio. Si aun no hay
+         escritorio guardado, entran todas menos Tienda y Panel, que viven aparte. */
+      let enEscritorio = null;
+      try {
+        const d = JSON.parse(localStorage.getItem('dg.desk.v2') || 'null');
+        if (d && Array.isArray(d.items)) {
+          enEscritorio = [];
+          d.items.forEach((it) => {
+            if (it.t === 'app' && it.s) enEscritorio.push(it.s);
+            else if (it.t === 'folder') (it.apps || []).forEach((s) => enEscritorio.push(s));
+          });
+        }
+      } catch (e) {}
+      if (!enEscritorio) {
+        enEscritorio = (state.apps || []).map((a) => a.slug).filter((s) => s !== 'tienda' && s !== 'panel');
+      }
+      l = enEscritorio;
+      this.save(l);
+    }
     return l;
   },
-  has(slug) { const l = this.all(); return l === null ? true : l.includes(slug); },
+  has(slug) { return this.ensure().includes(slug); },
   add(slug) { const l = this.ensure(); if (!l.includes(slug)) l.push(slug); this.save(l); },
   remove(slug) { this.save(this.ensure().filter((x) => x !== slug)); }
 };
@@ -416,7 +449,7 @@ function viewDetail(slug) {
     </div>
 
     <div class="dp-install">
-      <button class="btn-install ${inLib ? 'done' : ''}" id="install-btn" type="button" ${soon ? 'disabled' : ''}>
+      <button class="btn-install ${inLib ? 'done' : ''}" id="install-btn" type="button" data-slug="${esc(app.slug)}" ${soon ? 'disabled' : ''}>
         <span class="bi-label">${soon ? 'Aún no disponible' : (inLib ? 'Abrir en mi escritorio' : 'Instalar')}</span>
         <span class="bi-prog"><i></i></span>
       </button>
