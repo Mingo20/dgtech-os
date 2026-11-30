@@ -140,6 +140,7 @@
   function ver(){ boton.classList.add('on'); }
   function ocultar(){ boton.classList.remove('on'); }
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferido=e; ver(); });
+  window.addEventListener('appinstalled', function(){ try{ var l=JSON.parse(localStorage.getItem('dg.instaladas')||'[]'); if(l.indexOf('panel')<0){ l.push(APP.nombre); localStorage.setItem('dg.instaladas', JSON.stringify(l)); } }catch(e){} });
   window.addEventListener('appinstalled', function(){ ocultar(); });
   if(ios) ver();
   var ayuda=document.getElementById('dgAyuda');

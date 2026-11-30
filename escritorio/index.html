@@ -731,13 +731,43 @@
     renderRecent();
   }
 
+  /* ---------- Lanzador unico (estandar DGTech, igual que FirmAbal) ----------
+     Primera vez: abre la app en una pestana nueva con el aviso de instalacion.
+     Si ya esta instalada en el equipo, la abre directo como aplicacion. */
+  var INSTK='dg.instaladas';
+  function instaladas(){ try{ return JSON.parse(localStorage.getItem(INSTK)||'[]'); }catch(e){ return []; } }
+  function marcarInstalada(slug){ try{ var l=instaladas(); if(l.indexOf(slug)<0){ l.push(slug); localStorage.setItem(INSTK,JSON.stringify(l)); } }catch(e){} }
+  function estaInstalada(slug, cb){
+    if(instaladas().indexOf(slug)>-1){ cb(true); return; }
+    if(navigator.getInstalledRelatedApps){
+      navigator.getInstalledRelatedApps().then(function(list){
+        var si=(list||[]).some(function(x){ var u=String((x&&x.url)||''); return u.indexOf(slug)>-1; });
+        if(si){ marcarInstalada(slug); }
+        cb(si);
+      }).catch(function(){ cb(false); });
+      return;
+    }
+    cb(false);
+  }
+  function abrirApp(slug){
+    var url=urlDe(slug);
+    var sep=url.indexOf('?')>-1?'&':'?';
+    estaInstalada(slug, function(ya){
+      var destino = ya ? url : url+sep+'instalar=1';
+      var w=null;
+      try{ w=window.open(destino,'dgapp_'+slug); }catch(e){ w=null; }
+      if(!w){ location.href=destino; }
+      renderTareas();
+      if(typeof toast==='function'){ toast(ya?'Abriendo la aplicacion instalada':'Instala la app para usarla sin el navegador'); }
+    });
+  }
+  window.addEventListener('appinstalled',function(){ try{ if(iconoActual) marcarInstalada(iconoActual); }catch(e){} });
+
   function launch(slug){
     try{ var r=JSON.parse(localStorage.getItem('dg.recientes')||'[]'); r=[slug].concat(r.filter(function(x){return x!==slug})).slice(0,5); localStorage.setItem('dg.recientes',JSON.stringify(r)); }catch(e){}
     registrarAbierta(slug);
     /* Cada app vive en su propia ventana con nombre fijo: si ya estaba abierta, se reutiliza. */
-    var w=null;
-    try{ w=window.open(urlDe(slug),'dgapp_'+slug); }catch(e){ w=null; }
-    if(!w){ location.href=urlDe(slug); }
+    abrirApp(slug);
     renderTareas();
   }
 
@@ -768,13 +798,7 @@
     var l=abiertas().filter(function(x){return x!==slug});
     l.unshift(slug); guardarAbiertas(l.slice(0,8));
   }
-  function enfocar(slug){
-    registrarAbierta(slug);
-    var w=null; try{ w=window.open(urlDe(slug),'dgapp_'+slug); }catch(e){ w=null; }
-    if(!w) location.href='/'+slug+'/';
-    renderTareas();
-  }
-  function renderTareas(){
+  function enfocar(slug){     registrarAbierta(slug);     abrirApp(slug);   }   function renderTareas(){
     var l=abiertas();
     var tb=document.getElementById('tbInner');
     if(tb){
