@@ -76,9 +76,9 @@ const PROPIAS = [
     iconUrl: '/icons/archivos.png',
     iconEmoji: '🗂',
     emoji: '🗂',
-    appUrl: '/archivos/',
-    installUrl: '/archivos/',
-    previewUrl: '/archivos/',
+    appUrl: 'https://dgtech-archivos.pages.dev/',
+    installUrl: 'https://dgtech-archivos.pages.dev/?instalar=1',
+    previewUrl: 'https://dgtech-archivos.pages.dev/',
     downloadUrl: PAGES + '/archivos/',
     platforms: ['Android', 'iOS', 'PC'],
     verified: true,
@@ -206,6 +206,9 @@ export default {
     }
     if (ruta === '/panel' || ruta === '/panel/' || ruta.startsWith('/panel/#')) {
       return Response.redirect('https://dgtech-panel.pages.dev/#/admin', 302);
+    }
+    if (ruta === '/archivos' || ruta === '/archivos/') {
+      return Response.redirect('https://dgtech-archivos.pages.dev/', 302);
     }
 
     if (ruta.startsWith('/api/')) {

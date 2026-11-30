@@ -218,7 +218,7 @@
     if (actual === 'ia') cargarIA();
 
     var abrir = document.getElementById('cfgArchivos');
-    if (abrir) abrir.onclick = function () { location.href = '/archivos/'; };
+    if (abrir) abrir.onclick = function () { location.href = 'https://dgtech-archivos.pages.dev/'; };
 
     var borrar = document.getElementById('cfgBorrar');
     if (borrar) borrar.onclick = function () {
@@ -431,7 +431,10 @@
   }
   function cerrar() {
     var m = document.getElementById('cfg');
-    if (m) { m.classList.remove('on'); m.innerHTML = ''; }
+    if (!m) return;
+    m.classList.remove('on');
+    /* deja que la animacion de salida termine antes de vaciar */
+    setTimeout(function () { if (!m.classList.contains('on')) m.innerHTML = ''; }, 340);
   }
 
   window.DGCONFIG = { abrir: abrir, cerrar: cerrar, prefs: function () { return prefs; } };

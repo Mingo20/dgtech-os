@@ -6,8 +6,10 @@
 
   var $ = function (s) { return document.querySelector(s); };
   var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-  var RAIZ = '~';
-  var PAPELERA = '~/Papelera';
+  var RAIZ = '/';
+  var PAPELERA = '/Papelera';
+
+  var DENTRO = false;
 
   var S = {
     ruta: RAIZ,
@@ -44,19 +46,41 @@
     });
   }
 
+  function unir(base, nombre){
+    if(!base || base==='/') return '/' + nombre;
+    return String(base).replace(/\/+$/,'') + '/' + nombre;
+  }
+
+  /* Lee una carpeta de Puter. Si la ruta absoluta no responde, reintenta en relativo:
+     la API acepta las dos formas y así funciona en cualquier cuenta. */
   function leerCarpeta(ruta) {
-    return puter.fs.readdir(ruta).then(function (lista) {
-      return (lista || []).map(function (f) {
-        var nombre = f.name || (f.path || '').split('/').pop();
-        return {
-          nombre: nombre,
-          ruta: f.path || (ruta === '~' ? '~/' + nombre : ruta + '/' + nombre),
-          dir: !!f.is_dir,
-          tam: f.size || 0,
-          mod: f.modified || f.updated || null,
-          tipo: f.is_dir ? 'Carpeta' : tipoDe(nombre)
-        };
+    var intento = function (p) {
+      return Promise.resolve(puter.fs.readdir(p)).then(function (lista) {
+        return (lista || []).map(function (f) {
+          var nombre = f.name || (f.path || '').split('/').pop();
+          return {
+            nombre: nombre,
+            ruta: f.path || unir(p, nombre),
+            dir: !!(f.is_dir || f.isDir),
+            tam: Number(f.size || 0),
+            mod: f.modified || f.updated || f.created || null,
+            tipo: (f.is_dir || f.isDir) ? 'Carpeta' : tipoDe(nombre)
+          };
+        });
       });
+    };
+    return intento(ruta).then(function (r) {
+      if (r.length) return r;
+      var alt = (ruta === '/') ? '.' : ruta.replace(/^\//, '');
+      return intento(alt).catch(function () { return r; });
+    }).then(function (items) {
+      /* completa el tamaño de los archivos que no lo traen */
+      var faltan = items.filter(function (f) { return !f.dir && !f.tam; }).slice(0, 40);
+      return Promise.all(faltan.map(function (f) {
+        return Promise.resolve(puter.fs.stat(f.ruta, { return_size: true }))
+          .then(function (st) { f.tam = Number((st && st.size) || 0); })
+          .catch(function () {});
+      })).then(function () { return items; });
     });
   }
 
@@ -128,7 +152,7 @@
 
   /* ---------------- carga ---------------- */
   function cargar() {
-    if (!firmado()) { $('#login').hidden = false; $('#app').hidden = true; return; }
+    if (!DENTRO) { $('#login').hidden = false; $('#app').hidden = true; return; }
     $('#login').hidden = true; $('#app').hidden = false;
     S.cargando = true; pintar();
 
@@ -375,7 +399,7 @@
   function mover(f) {
     var d = prompt('Mover a la carpeta (ruta en tu unidad)', S.ruta);
     if (!d) return;
-    puter.fs.move(f.ruta, d.replace(/\/$/, '') + '/' + f.nombre).then(function () { toast('Movido'); recargar(); })
+    puter.fs.move(f.ruta, unir(d, f.nombre)).then(function () { toast('Movido'); recargar(); })
       .catch(function (e) { toast('No se pudo mover: ' + (e.message || e)); });
   }
 
@@ -396,7 +420,7 @@
 
   function eliminar(f) {
     if (!confirm('¿Mover «' + f.nombre + '» a la papelera?')) return;
-    var destino = PAPELERA + '/' + f.nombre;
+    var destino = unir(PAPELERA, f.nombre);
     puter.fs.mkdir(PAPELERA, { createMissingParents: true }).catch(function () { return null; }).then(function () {
       return puter.fs.move(f.ruta, destino);
     }).then(function () { toast('Movido a la papelera'); recargar(); })
@@ -404,7 +428,7 @@
   }
 
   function restaurar(f) {
-    var destino = RAIZ + '/' + f.nombre;
+    var destino = unir(RAIZ, f.nombre);
     puter.fs.move(f.ruta, destino).then(function () { toast('Restaurado'); recargar(); })
       .catch(function (e) { toast('No se pudo restaurar: ' + (e.message || e)); });
   }
@@ -412,7 +436,7 @@
   function nuevaCarpeta() {
     var n = prompt('Nombre de la carpeta');
     if (!n) return;
-    puter.fs.mkdir(S.ruta.replace(/\/$/, '') + '/' + n).then(function () { toast('Carpeta creada'); recargar(); })
+    puter.fs.mkdir(unir(S.ruta, n), { createMissingParents: true }).then(function () { toast('Carpeta creada'); recargar(); })
       .catch(function (e) { toast('No se pudo crear: ' + (e.message || e)); });
   }
 
@@ -421,7 +445,7 @@
     var lista = Array.prototype.slice.call(archivos);
     toast('Subiendo ' + lista.length + ' archivo(s)…');
     Promise.all(lista.map(function (a) {
-      return puter.fs.write(S.ruta.replace(/\/$/, '') + '/' + a.name, a);
+      return puter.fs.write(unir(S.ruta, a.name), a, { createMissingParents: true, overwrite: true });
     })).then(function () { toast('Subida completada'); recargar(); })
       .catch(function (e) { toast('Error al subir: ' + (e.message || e)); });
   }
@@ -431,38 +455,151 @@
     cargar();
   }
 
-  /* ---------------- consumo ---------------- */
-  function calcularUso() {
-    escanear().then(function (todos) {
-      var total = 0;
-      todos.forEach(function (f) { if (!f.dir) total += (f.tam || 0); });
-      S.uso = total;
-      $('#stUsado').textContent = peso(total);
-      $('#miniUso').textContent = peso(total) + ' en uso';
-      $('#stNota').textContent = 'Suma real de los archivos leídos en tu unidad (raíz y primer nivel de carpetas).';
-      $('#stLibre').textContent = 'Sin dato de capacidad total';
-      $('#stPct').textContent = '';
-      $('#stTag').textContent = '';
-      $('#miniBar').style.width = '100%';
-      $('#stBar').style.width = '0%';
-    }).catch(function () {});
+  /* ---------------- consumo real de Puter ----------------
+     Misma vía que usa PediPOS y que ya está comprobada en producción:
+     auth.getMonthlyUsage().allowanceInfo trae los créditos y el almacenamiento. */
+  var CAP_GRATIS = 25 * 1048576;
+
+  function barra(id, pct, color) {
+    var b = document.getElementById(id);
+    if (!b) return;
+    b.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    if (color) b.style.background = color;
   }
 
-  function pintarIA() {
-    $('#iaUso').textContent = 'No disponible';
-    $('#iaNota').textContent = 'Puter no publica por su API el consumo de IA de la cuenta. Para no inventar cifras, aquí no se muestra un porcentaje.';
-    $('#iaDisp').textContent = '';
-    $('#iaPct').textContent = '';
-    $('#iaBar').style.width = '0%';
+  async function tamanoCarpeta(P, ruta) {
+    var total = 0;
+    try {
+      var items = await P.fs.readdir(ruta);
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i], p = unir(ruta, it.name);
+        if (it.is_dir || it.isDir) total += await tamanoCarpeta(P, p);
+        else {
+          try { var st = await P.fs.stat(p, { return_size: true }); total += Number((st && st.size) || 0); }
+          catch (e) { total += Number(it.size || 0); }
+        }
+      }
+    } catch (e) {}
+    return total;
+  }
+
+  async function usoAlmacenamiento(P) {
+    var usado = 0, total = null;
+    var intentos = [
+      function () { return P.fs.usage && P.fs.usage(); },
+      function () { return P.fs.getUsage && P.fs.getUsage(); },
+      function () { return P.auth.getStorageUsage && P.auth.getStorageUsage(); }
+    ];
+    for (var i = 0; i < intentos.length; i++) {
+      try {
+        var u = await intentos[i]();
+        if (u) {
+          usado = Number(u.used || u.usage || u.usedBytes || 0) || usado;
+          total = Number(u.total || u.capacity || u.quota || u.limit || 0) || total;
+          if (total) break;
+        }
+      } catch (e) {}
+    }
+    if (!usado) { try { usado = await tamanoCarpeta(P, '/'); } catch (e) {} }
+    if (!total) {
+      try {
+        var mu = await P.auth.getMonthlyUsage();
+        var al = (mu && mu.allowanceInfo) || {};
+        total = Number(al.storageAllowance || al.storageTotal || 0) || null;
+        if (!usado) usado = Number(al.storageUsed || 0) || 0;
+      } catch (e) {}
+    }
+    return { usado: usado, total: total };
+  }
+
+  async function calcularUso() {
+    var P = window.puter;
+    if (!P || !P.fs) return;
+    try {
+      var r = await usoAlmacenamiento(P);
+      var cap = r.total || CAP_GRATIS;
+      var usado = r.usado || 0;
+      var libre = Math.max(0, cap - usado);
+      var pct = cap > 0 ? Math.min(100, (usado / cap) * 100) : 0;
+      var pctTxt = (pct > 0 && pct < 1) ? '<1' : String(Math.round(pct));
+
+      var stUsado = document.getElementById('stUsado');
+      if (stUsado) stUsado.textContent = peso(usado);
+      var stLibre = document.getElementById('stLibre');
+      if (stLibre) stLibre.textContent = peso(libre) + ' libres';
+      var stPct = document.getElementById('stPct');
+      if (stPct) stPct.textContent = pctTxt + '%';
+      var stTag = document.getElementById('stTag');
+      if (stTag) stTag.textContent = 'de ' + peso(cap);
+      var stNota = document.getElementById('stNota');
+      if (stNota) stNota.textContent = r.total
+        ? 'Capacidad y uso que reporta tu cuenta de Puter.'
+        : 'Puter no reportó la capacidad del plan: se muestra la del plan gratuito (' + peso(CAP_GRATIS) + ').';
+      barra('stBar', pct, pct >= 90 ? '#D64545' : '#1E7BD6');
+      var miniUso = document.getElementById('miniUso');
+      if (miniUso) miniUso.textContent = peso(usado) + ' de ' + peso(cap);
+      barra('miniBar', pct, pct >= 90 ? '#D64545' : '#1E7BD6');
+    } catch (e) {
+      var n = document.getElementById('stNota');
+      if (n) n.textContent = 'No se pudo leer el almacenamiento ahora mismo.';
+    }
+  }
+
+  async function pintarIA() {
+    var P = window.puter;
+    var iaUso = document.getElementById('iaUso');
+    var iaNota = document.getElementById('iaNota');
+    var iaDisp = document.getElementById('iaDisp');
+    var iaPct = document.getElementById('iaPct');
+    if (!P || !P.auth) {
+      if (iaUso) iaUso.textContent = 'Sin conexión';
+      if (iaNota) iaNota.textContent = 'Puter no está disponible en este navegador.';
+      return;
+    }
+    try {
+      var u = await P.auth.getMonthlyUsage();
+      var al = (u && u.allowanceInfo) || {};
+      var total = Number(al.monthUsageAllowance || 0);
+      var queda = Number(al.remaining || 0);
+      var usado = Math.max(0, total - queda);
+      if (total > 0) {
+        var pct = Math.min(100, (usado / total) * 100);
+        if (iaUso) iaUso.textContent = Math.round(pct) + '% usado';
+        if (iaPct) iaPct.textContent = usado + ' de ' + total + ' créditos';
+        if (iaDisp) iaDisp.textContent = queda + ' créditos disponibles';
+        if (iaNota) iaNota.textContent = 'Créditos del mes en curso según tu cuenta de Puter. La voz y las funciones con IA consumen de aquí.';
+        barra('iaBar', pct, pct >= 90 ? '#D64545' : '#7C5CFF');
+      } else {
+        if (iaUso) iaUso.textContent = 'Sin dato';
+        if (iaNota) iaNota.textContent = 'Tu cuenta no reportó una cuota mensual de créditos.';
+        barra('iaBar', 0);
+      }
+    } catch (e) {
+      if (iaUso) iaUso.textContent = 'Sin dato';
+      if (iaNota) iaNota.textContent = 'No se pudo consultar el consumo de IA en este momento.';
+    }
   }
 
   /* ---------------- arranque ---------------- */
-  function arrancar() {
-    if (!firmado()) { $('#login').hidden = false; $('#app').hidden = true; return; }
-    $('#login').hidden = true; $('#app').hidden = false;
+  async function estaDentro() {
+    try {
+      if (!window.puter || !puter.auth) return false;
+      var v = puter.auth.isSignedIn();
+      if (v && typeof v.then === 'function') v = await v;
+      return !!v;
+    } catch (e) { return false; }
+  }
+
+  async function arrancar() {
+    if (!(await estaDentro())) { document.getElementById('login').hidden = false; document.getElementById('app').hidden = true; return; }
+    DENTRO = true;
+    document.getElementById('login').hidden = true;
+    document.getElementById('app').hidden = false;
     pintarNav();
-    pintarIA();
     cargar();
+    calcularUso();
+    pintarIA();
+    setInterval(function () { calcularUso(); pintarIA(); }, 60000);
   }
 
   function cablear() {

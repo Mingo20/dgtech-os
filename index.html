@@ -446,6 +446,44 @@
 <script src="https://js.puter.com/v2/"></script>
 <meta name="color-scheme" content="light dark">
 <meta name="dg-patch" content="3.9.1">
+
+<style id="os-pulido">
+  /* Centro de configuracion: centrado real y apertura/cierre suaves */
+  .cfg{position:fixed!important;inset:0!important;z-index:9000!important;display:flex!important;
+    align-items:center!important;justify-content:center!important;padding:20px!important;
+    background:rgba(6,12,24,.42)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .28s ease,visibility 0s linear .32s}
+  .cfg.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
+  .cfg .cfg-card{animation:none!important;opacity:1!important;
+    transform:translateY(14px) scale(.985);
+    transition:transform .36s cubic-bezier(.16,1,.3,1),opacity .28s ease}
+  .cfg.on .cfg-card{transform:none}
+
+  /* Paneles de calendario y mapa: entrada y salida suaves */
+  #dgCal,#dgMap{display:flex!important;visibility:hidden!important;pointer-events:none!important;opacity:0;
+    transition:transform .46s cubic-bezier(.16,1,.3,1),opacity .3s ease,visibility 0s linear .48s}
+  #dgCal.on,#dgMap.on{visibility:visible!important;pointer-events:auto!important;opacity:1;
+    transition:transform .46s cubic-bezier(.16,1,.3,1),opacity .3s ease,visibility 0s}
+
+  /* Barras de navegacion: solo iconos */
+  .pc-dock a,.m-dock a{font-size:0!important;line-height:0!important;gap:0!important;padding:11px!important}
+  .pc-dock a svg,.m-dock a svg{width:22px;height:22px}
+
+  /* Dock movil centrado abajo */
+  .m-dock{display:none}
+  @media (max-width:900px){
+    .m-dock{display:flex;position:fixed;left:50%;transform:translateX(-50%);
+      bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:80;
+      background:rgba(9,20,34,.55);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+      border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:6px 8px;gap:4px;
+      box-shadow:0 16px 34px -18px rgba(0,0,0,.7)}
+    .m-dock a{display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;
+      border-radius:14px;transition:background .2s}
+    .m-dock a:active{background:rgba(255,255,255,.18)}
+    .desk{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+  }
+</style>
 </head>
 <body class="dg-os-desk">
 <div class="wrap">
@@ -1046,16 +1084,23 @@
       calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>'
     };
     function a(k,txt){ return '<a href="#" data-dock="'+k+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ico[k]+'</svg>'+txt+'</a>'; }
-    d.innerHTML = a('mapa','Mapa') + a('ajustes','Ajustes') + a('calendario','Calendario');
-    d.querySelectorAll('[data-dock]').forEach(function(el){
-      el.onclick=function(e){
-        e.preventDefault();
-        var k=el.getAttribute('data-dock');
-        if(k==='ajustes'){ try{ window.DGCONFIG.abrir(); }catch(err){ try{ window.DESK.openBg(); }catch(e2){} } return; }
-        if(k==='calendario'){ try{ window.DESK.abrirCal(); }catch(err){} return; }
-        if(k==='mapa'){ try{ window.DESK.abrirMapa(); }catch(err){} return; }
-      };
-    });
+    var html = a('mapa','Mapa') + a('ajustes','Ajustes') + a('calendario','Calendario');
+    d.innerHTML = html;
+    var movil = document.getElementById('mDock');
+    if(movil){ movil.innerHTML = html; }
+    var conectar = function(raiz){
+      raiz.querySelectorAll('[data-dock]').forEach(function(el){
+        el.onclick=function(e){
+          e.preventDefault();
+          var k=el.getAttribute('data-dock');
+          if(k==='ajustes'){ try{ window.DGCONFIG.abrir(); }catch(err){ try{ window.DESK.openBg(); }catch(e2){} } return; }
+          if(k==='calendario'){ try{ window.DESK.abrirCal(); }catch(err){} return; }
+          if(k==='mapa'){ try{ window.DESK.abrirMapa(); }catch(err){} return; }
+        };
+      });
+    };
+    conectar(d);
+    if(movil) conectar(movil);
   }
 
   document.getElementById('q').addEventListener('input',function(e){ q=e.target.value; render(); });
@@ -1373,11 +1418,11 @@
     var x0=null,y0=null,desde=false;
     document.addEventListener('touchstart',function(e){
       if(e.touches.length!==1) return; var t=e.touches[0];
-      x0=t.clientX; y0=t.clientY; desde = t.clientX > window.innerWidth-28;
+      x0=t.clientX; y0=t.clientY; desde = t.clientX > window.innerWidth-74;
     },{passive:true});
     document.addEventListener('touchmove',function(e){
       if(x0===null) return; var t=e.touches[0], dx=t.clientX-x0, dy=Math.abs(t.clientY-y0);
-      if(desde && dx<-50 && dy<60){ x0=null; abrir(); }
+      if(desde && dx<-22 && dy<70){ x0=null; abrir(); }
       else if(panel && panel.classList.contains('on') && dx>60 && dy<60){ x0=null; cerrar(); }
     },{passive:true});
     document.addEventListener('touchend',function(){ x0=null; },{passive:true});
@@ -1461,13 +1506,13 @@
     document.addEventListener('touchstart',function(e){
       if(e.touches.length!==1) return;
       var t=e.touches[0];
-      if(t.clientX > window.innerWidth-46){ sx=t.clientX; sy=t.clientY; }
+      if(t.clientX > window.innerWidth-74){ sx=t.clientX; sy=t.clientY; }
     },{passive:true});
     document.addEventListener('touchmove',function(e){
       if(sx===null) return;
       var t=e.touches[0];
       var dx=t.clientX-sx, dy=Math.abs(t.clientY-sy);
-      if(dx < -14 && dy < 55){
+      if(dx < -9 && dy < 62){
         sx=null;
         if(window.__mPanel && window.__mPanel.abrir) window.__mPanel.abrir();
       }
@@ -1721,12 +1766,7 @@
     #dgScrim{display:none!important;pointer-events:none!important;opacity:0!important}
   }
 
-  /* Los paneles auxiliares solo se cierran con su boton de cerrar. */
-  document.addEventListener('keydown', function(e){
-    if(e.key!=='Escape') return;
-    var c=document.getElementById('dgCal'), m=document.getElementById('dgMap');
-    if((c&&c.classList.contains('on'))||(m&&m.classList.contains('on'))){ e.stopImmediatePropagation(); }
-  }, true);
+
 
   /* ===== Centro de configuración ===== */
   .cfg{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;
@@ -1832,5 +1872,69 @@
   })();
 </script>
 <script src="/cfg.js" defer></script>
+
+<script>
+  /* Los paneles auxiliares solo se cierran con su boton de cerrar. */
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var c=document.getElementById('dgCal'), m=document.getElementById('dgMap');
+    if((c&&c.classList.contains('on'))||(m&&m.classList.contains('on'))){ e.stopImmediatePropagation(); }
+  }, true);
+</script>
+<div class="m-dock" id="mDock"></div>
+
+<style id="os-final">
+  /* Barras de navegacion: solo iconos, sin etiquetas (PC y movil) */
+  .pc-dock a,.m-dock a{font-size:0!important;line-height:0!important;gap:0!important;padding:11px!important}
+  .pc-dock a svg,.m-dock a svg{width:22px!important;height:22px!important}
+
+  /* Paneles de calendario y mapa: entrada y salida animadas, sin saltos */
+  #dgCal,#dgMap,.dg-cal,.dg-map{animation:none!important}
+  #dgCal,#dgMap,.dg-cal,.dg-map{display:flex!important;visibility:hidden!important;
+    pointer-events:none!important;opacity:0;
+    transition:transform .46s cubic-bezier(.16,1,.3,1),opacity .3s ease,visibility 0s linear .48s}
+  #dgCal.on,#dgMap.on,.dg-cal.on,.dg-map.on{visibility:visible!important;pointer-events:auto!important;
+    opacity:1;transition:transform .46s cubic-bezier(.16,1,.3,1),opacity .3s ease,visibility 0s}
+
+  /* Centro de configuracion centrado y con cierre suave */
+  .cfg{position:fixed!important;inset:0!important;z-index:9000!important;display:flex!important;
+    align-items:center!important;justify-content:center!important;padding:20px!important;
+    background:rgba(6,12,24,.42)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .28s ease,visibility 0s linear .32s}
+  .cfg.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
+  .cfg .cfg-card{animation:none!important;opacity:1!important;transform:translateY(14px) scale(.985);
+    transition:transform .36s cubic-bezier(.16,1,.3,1),opacity .28s ease}
+  .cfg.on .cfg-card{transform:none}
+</style>
+
+<script>
+/* Animacion de los paneles auxiliares (calendario y mapa) controlada por JS,
+   para que la entrada y la salida sean suaves y no dependan de la cascada CSS. */
+(function(){
+  if(window.__dgPaneles) return; window.__dgPaneles=1;
+  function montar(id){
+    var el=document.getElementById(id); if(!el) return;
+    function pon(p,v){ try{ el.style.setProperty(p,v,'important'); }catch(e){ el.style[p]=v; } }
+    function abrir(){
+      el.style.transition='transform .46s cubic-bezier(.16,1,.3,1), opacity .3s ease';
+      pon('visibility','visible'); pon('pointer-events','auto');
+      pon('opacity','1'); pon('transform','none');
+    }
+    function cerrar(){
+      var movil = window.innerWidth <= 900;
+      el.style.transition='transform .42s cubic-bezier(.4,0,.6,1), opacity .26s ease';
+      pon('opacity','0');
+      pon('transform', movil ? 'translateY(104%)' : 'translateX(112%)');
+      pon('pointer-events','none');
+      setTimeout(function(){ if(!el.classList.contains('on')) pon('visibility','hidden'); }, 470);
+    }
+    new MutationObserver(function(){
+      if(el.classList.contains('on')) abrir(); else cerrar();
+    }).observe(el,{attributes:true,attributeFilter:['class']});
+  }
+  montar('dgCal'); montar('dgMap');
+})();
+</script>
 </body>
 </html>
