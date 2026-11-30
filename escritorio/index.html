@@ -463,7 +463,7 @@
   </div>
 
   <div class="m-widget" id="mWidget">
-    <span class="m-badge"><i></i>DGTech OS</span>
+    <span class="m-badge"><i></i>Domingo.tech OS</span>
     <div class="m-clock" id="mClock">--:--</div>
     <div class="m-date" id="mDate"></div>
     <div class="m-weather"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="2.6"/><path d="M8 2.5v1.2M2.5 8h1.2M3.9 3.9l.9.9"/><path d="M8.5 18a4 4 0 010-8 5.4 5.4 0 0110.2 1.7A3.2 3.2 0 0118 18z"/></svg><b>29°</b></div>
@@ -499,14 +499,14 @@
         <span class="st-ic" title="Wi-Fi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5a13 13 0 0116 0"/><path d="M7 13a9 9 0 0110 0"/><path d="M10 16.4a4.4 4.4 0 014 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></span>
         <span class="st-ic" title="Batería"><svg viewBox="0 0 28 24" width="24" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2" y="7" width="21" height="10" rx="3"/><path d="M25.5 10.5v3"/><rect x="4.5" y="9.5" width="13" height="5" rx="1.4" fill="currentColor" stroke="none"/></svg></span>
         <span class="st-ic" title="Volumen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l4 3V7L7 10z"/><path d="M15 9.5a3.5 3.5 0 010 5"/><path d="M17.5 7a7 7 0 010 10"/></svg></span>
-        <span class="pc-badge"><i></i>DGTech OS</span>
+        <span class="pc-badge"><i></i>Domingo.tech OS</span>
       </div>
     </div>
 
     <div class="pc-body">
       <div class="pc-center">
         <div class="pc-shelf"><div class="pc-grid" id="pcGrid"></div></div>
-        <div class="pc-dock"><div class="inner" id="pcDock"></div></div>
+        
       </div>
 
       <aside class="pc-side">
@@ -516,8 +516,6 @@
             <div class="count"><span>Disponibles</span><b id="cntDisp">3</b></div>
             <div class="count"><span>Instaladas</span><b id="cntInst">0</b></div>
           </div>
-          <h4 class="h-sep">Nueva para ti</h4>
-          <div class="smart-list" id="newList"></div>
           <h4 class="h-sep">Recomendado por IA</h4>
           <div class="smart-list" id="iaList"></div>
         </section>
@@ -525,6 +523,7 @@
           <h4><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9V15h7v-1.1A6 6 0 0012 3z"/></svg><span>Consejo</span></h4>
           <p>Mantén pulsado un icono un segundo para su menú, o medio segundo en el fondo para cambiar la imagen.</p>
         </section>
+        <div class="pc-dock"><div class="inner" id="pcDock"></div></div>
       </aside>
     </div>
   </section>
@@ -658,6 +657,14 @@
       var hayPanel = items.some(function(it){ return it.t==='app' && it.s==='panel'; });
       if(!hayPanel) items.push({t:'app',s:'panel'});
       try{ localStorage.setItem('dg.panel.default','1'); }catch(e){}
+    }
+    /* Archivos entra por defecto una sola vez, como el Panel. */
+    var yaArch = false;
+    try{ yaArch = localStorage.getItem('dg.archivos.default')==='1'; }catch(e){}
+    if(!yaArch && appBySlug('archivos')){
+      var hayArch = items.some(function(it){ return it.t==='app' && it.s==='archivos'; });
+      if(!hayArch) items.push({t:'app',s:'archivos'});
+      try{ localStorage.setItem('dg.archivos.default','1'); }catch(e){}
     }
     saveState();
   }
@@ -807,7 +814,6 @@
           if(f) f.textContent='Hoy es '+hoy.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
         }
         document.getElementById('dgCal').classList.add('on');
-        var sc=document.getElementById('dgScrim'); if(sc) sc.classList.add('on');
       }catch(e){}
     },
     abrirMapa: function(){
@@ -820,7 +826,6 @@
           if(a) a.href='https://www.openstreetmap.org/?mlat=18.4861&mlon=-69.9312#map=14/18.4861/-69.9312';
         }
         document.getElementById('dgMap').classList.add('on');
-        var sc=document.getElementById('dgScrim'); if(sc) sc.classList.add('on');
       }catch(e){}
     },
     reload: function(){ try{ render(); }catch(e){} },
@@ -1046,7 +1051,7 @@
       el.onclick=function(e){
         e.preventDefault();
         var k=el.getAttribute('data-dock');
-        if(k==='ajustes'){ try{ window.DESK.openBg(); }catch(err){} return; }
+        if(k==='ajustes'){ try{ window.DGCONFIG.abrir(); }catch(err){ try{ window.DESK.openBg(); }catch(e2){} } return; }
         if(k==='calendario'){ try{ window.DESK.abrirCal(); }catch(err){} return; }
         if(k==='mapa'){ try{ window.DESK.abrirMapa(); }catch(err){} return; }
       };
@@ -1680,6 +1685,135 @@
   .pc-grid .tile[data-extra="mapa"]{display:none!important}
   /* Los paneles de calendario y mapa vuelven a abrirse (estaban desactivados) */
   #dgCal.on,#dgMap.on,.dg-cal.on,.dg-map.on{display:flex!important;visibility:visible!important}
+
+  /* ===== Escritorio PC: iconos en columna, sin superficies, dock abajo a la derecha ===== */
+  @media (min-width:901px){
+    .pc-grid{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+      align-items:flex-start!important;gap:22px!important;overflow:visible!important;
+      background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+    .pc-grid .tile{width:104px!important;gap:7px!important}
+    .pc-grid .tile .box{background:none!important;border:0!important;box-shadow:none!important;
+      width:58px!important;height:58px!important;border-radius:0!important;overflow:visible!important}
+    .pc-grid .tile .box img{width:56px!important;height:56px!important;border-radius:14px!important;
+      filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
+    .pc-grid .tile .box .emo{filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+    .pc-grid .tile:hover .box{transform:translateY(-2px) scale(1.06)!important;box-shadow:none!important}
+    .pc-grid .tile .nm{font-size:12.5px!important;font-weight:600!important;color:#fff!important;
+      text-shadow:0 2px 8px rgba(0,0,0,.75)!important;max-width:104px!important}
+    .pc-shelf{margin-top:0!important}
+    .pc-center{margin-right:300px!important}
+    /* Dock: abajo a la derecha, bajo la tarjeta Consejo */
+    .pc-side{position:fixed!important;top:22px!important;right:26px!important;bottom:22px!important;
+      width:250px!important;flex:0 0 250px!important;max-height:none!important;overflow:auto!important}
+    .pc-dock{margin-top:auto!important;padding-top:14px!important;justify-content:flex-end!important}
+    .pc-dock .inner{width:100%!important;justify-content:space-between!important;gap:4px!important}
+    .pc-dock a{flex:1!important;padding:8px 4px!important;font-size:10px!important}
+
+    /* ===== Paneles flotantes de Calendario y Mapa (no bloquean el escritorio) ===== */
+    #dgCal,#dgMap{position:fixed!important;left:auto!important;right:26px!important;top:auto!important;
+      bottom:26px!important;width:370px!important;height:50vh!important;min-height:300px!important;
+      border-radius:22px!important;display:flex!important;visibility:hidden!important;
+      pointer-events:none!important;opacity:0!important;transform:translateX(115%)!important;
+      transition:transform .46s cubic-bezier(.16,1,.3,1),opacity .3s ease!important;
+      box-shadow:0 28px 60px -22px rgba(4,12,28,.6)!important;z-index:150!important;overflow:hidden!important}
+    #dgMap{width:440px!important}
+    #dgCal.on,#dgMap.on{transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+    #dgScrim{display:none!important;pointer-events:none!important;opacity:0!important}
+  }
+
+  /* Los paneles auxiliares solo se cierran con su boton de cerrar. */
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var c=document.getElementById('dgCal'), m=document.getElementById('dgMap');
+    if((c&&c.classList.contains('on'))||(m&&m.classList.contains('on'))){ e.stopImmediatePropagation(); }
+  }, true);
+
+  /* ===== Centro de configuración ===== */
+  .cfg{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;
+    background:rgba(6,12,24,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:20px}
+  .cfg.on{display:flex}
+  .cfg-card{width:min(940px,94vw);height:min(78vh,720px);background:#fff;color:#0f1b2d;border-radius:22px;
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;
+    animation:cfgIn .32s cubic-bezier(.16,1,.3,1)}
+  @keyframes cfgIn{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  .cfg-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid rgba(15,27,45,.09)}
+  .cfg-head h2{margin:0;font-size:17px;font-weight:750;letter-spacing:-.02em}
+  .cfg-head p{margin:2px 0 0;font-size:12px;color:#64748b}
+  .cfg-x{border:0;background:rgba(15,27,45,.06);width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:14px;color:#0f1b2d}
+  .cfg-main{display:grid;grid-template-columns:236px 1fr;min-height:0;flex:1}
+  .cfg-nav{display:flex;flex-direction:column;gap:2px;padding:12px;border-right:1px solid rgba(15,27,45,.08);overflow:auto;background:#f7f9fc}
+  .cfg-tab{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:10px 12px;border-radius:11px;
+    font:600 13px/1.2 inherit;color:#33445c;cursor:pointer}
+  .cfg-tab span{font-size:15px}
+  .cfg-tab:hover{background:rgba(15,27,45,.05)}
+  .cfg-tab.on{background:#0b4bd6;color:#fff}
+  .cfg-body{padding:20px 24px 26px;overflow:auto}
+  .cfg-body h3{margin:0 0 14px;font-size:15px;font-weight:750;letter-spacing:-.01em}
+  .cfg-body h3.cfg-sub{margin-top:24px}
+  .cfg-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 0;border-bottom:1px solid rgba(15,27,45,.07)}
+  .cfg-row b{display:block;font-size:13.5px;font-weight:650}
+  .cfg-row i{display:block;font-style:normal;font-size:12px;color:#64748b;margin-top:2px}
+  .cfg-ctl{flex:0 0 auto;display:flex;gap:8px;align-items:center}
+  .cfg-seg{display:inline-flex;background:rgba(15,27,45,.06);border-radius:10px;padding:3px;gap:2px}
+  .cfg-seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font:600 12px inherit;color:#41526a;cursor:pointer}
+  .cfg-seg button.on{background:#fff;color:#0b4bd6;box-shadow:0 1px 3px rgba(15,27,45,.14)}
+  .cfg-btn{border:1px solid rgba(15,27,45,.14);background:#fff;border-radius:10px;padding:8px 13px;font:650 12.5px inherit;color:#0f1b2d;cursor:pointer}
+  .cfg-btn:hover{background:#f2f6fc}
+  .cfg-btn.ghost{background:transparent}
+  .cfg-btn.danger{color:#b42318;border-color:rgba(180,35,24,.3)}
+  .cfg-info{display:flex;flex-direction:column;gap:1px;background:#f7f9fc;border-radius:14px;padding:4px 14px}
+  .cfg-info>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;font-size:12.5px;border-bottom:1px solid rgba(15,27,45,.06)}
+  .cfg-info>div:last-child{border-bottom:0}
+  .cfg-info span{color:#64748b}
+  .cfg-info b{font-weight:650;text-align:right}
+  .cfg-nota{margin:16px 0 0;font-size:12px;line-height:1.5;color:#64748b;background:rgba(11,75,214,.06);border-radius:12px;padding:11px 13px}
+  .cfg-apps{display:flex;flex-direction:column;gap:8px}
+  .cfg-app{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid rgba(15,27,45,.09);border-radius:14px}
+  .cfg-app img{width:34px;height:34px;border-radius:9px;object-fit:cover}
+  .cfg-app>div{flex:1;min-width:0}
+  .cfg-app b{display:block;font-size:13px}
+  .cfg-app i{display:block;font-style:normal;font-size:11.5px;color:#64748b}
+  .cfg-tag{font-size:11px;font-weight:700;color:#0b4bd6;background:rgba(11,75,214,.1);padding:4px 9px;border-radius:999px}
+
+  /* Tema oscuro del centro de configuración */
+  html[data-tema="oscuro"] .cfg-card{background:#101a2b;color:#e7eef9}
+  html[data-tema="oscuro"] .cfg-head{border-color:rgba(255,255,255,.1)}
+  html[data-tema="oscuro"] .cfg-head p,html[data-tema="oscuro"] .cfg-row i,html[data-tema="oscuro"] .cfg-nota,html[data-tema="oscuro"] .cfg-info span,html[data-tema="oscuro"] .cfg-app i{color:#93a4bd}
+  html[data-tema="oscuro"] .cfg-x{background:rgba(255,255,255,.1);color:#e7eef9}
+  html[data-tema="oscuro"] .cfg-nav{background:#0b1424;border-color:rgba(255,255,255,.08)}
+  html[data-tema="oscuro"] .cfg-tab{color:#c2cfe2}
+  html[data-tema="oscuro"] .cfg-tab:hover{background:rgba(255,255,255,.07)}
+  html[data-tema="oscuro"] .cfg-row,html[data-tema="oscuro"] .cfg-info>div{border-color:rgba(255,255,255,.08)}
+  html[data-tema="oscuro"] .cfg-seg{background:rgba(255,255,255,.09)}
+  html[data-tema="oscuro"] .cfg-seg button{color:#c2cfe2}
+  html[data-tema="oscuro"] .cfg-seg button.on{background:#1c2c46;color:#8fb4ff;box-shadow:none}
+  html[data-tema="oscuro"] .cfg-btn{background:#17253c;border-color:rgba(255,255,255,.14);color:#e7eef9}
+  html[data-tema="oscuro"] .cfg-btn:hover{background:#1e3050}
+  html[data-tema="oscuro"] .cfg-info{background:#0c1626}
+  html[data-tema="oscuro"] .cfg-app{border-color:rgba(255,255,255,.1)}
+  html[data-tema="oscuro"] .cfg-nota{background:rgba(143,180,255,.1)}
+
+  /* Tema del escritorio */
+  html[data-tema="claro"] .side-card{background:rgba(255,255,255,.82)!important;border-color:rgba(15,27,45,.1)!important;color:#10203a!important}
+  html[data-tema="claro"] .side-card h4,html[data-tema="claro"] .smart-app b{color:#10203a!important}
+  html[data-tema="claro"] .smart-app i,html[data-tema="claro"] .count span,html[data-tema="claro"] .tip p{color:#4a5c76!important}
+  html[data-tema="claro"] .count b{color:#10203a!important}
+  html[data-tema="claro"] .count{background:rgba(15,27,45,.05)!important;border-color:rgba(15,27,45,.1)!important}
+  html[data-tema="claro"] .pc-dock .inner{background:rgba(255,255,255,.82)!important;border-color:rgba(15,27,45,.1)!important}
+  html[data-tema="claro"] .pc-dock a{color:#33445c!important}
+  html[data-tema="claro"] .pc-badge{background:rgba(255,255,255,.82)!important;border-color:rgba(15,27,45,.1)!important;color:#10203a!important}
+  html[data-tema="oscuro"] .side-card{background:rgba(6,14,26,.72)!important;border-color:rgba(255,255,255,.12)!important}
+  html[data-tema="oscuro"] .pc-dock .inner{background:rgba(6,14,26,.72)!important}
+  html[data-tema="oscuro"] .pc-badge{background:rgba(6,14,26,.72)!important}
+
+  /* Tamaño de iconos y etiquetas */
+  html[data-iconos="sm"] .pc-grid .tile .box{width:46px!important;height:46px!important}
+  html[data-iconos="sm"] .pc-grid .tile .box img{width:44px!important;height:44px!important}
+  html[data-iconos="lg"] .pc-grid .tile .box{width:72px!important;height:72px!important}
+  html[data-iconos="lg"] .pc-grid .tile .box img{width:70px!important;height:70px!important}
+  html[data-iconos="lg"] .pc-grid .tile{width:118px!important}
+  html[data-etiquetas="no"] .pc-grid .tile .nm{display:none!important}
+  html[data-mov="no"] *{transition:none!important;animation:none!important}
   /* El boton flotante de navegacion ya no hace falta */
   #recFab{display:none!important}
 </style>
@@ -1697,5 +1831,6 @@
     setTimeout(apagar, 1500);
   })();
 </script>
+<script src="/cfg.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1a33">
+<title>Archivos · Domingo.tech OS</title>
+<link rel="icon" href="/icons/archivos.png">
+<style>
+:root{
+  --bg:#f4f7fb; --panel:#ffffff; --ink:#0f1b2d; --muted:#5d6f88; --line:rgba(15,27,45,.1);
+  --brand:#0b4bd6; --brand-soft:rgba(11,75,214,.1); --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font:14px/1.45 "Inter","SF Pro Text",-apple-system,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:236px 1fr;height:100vh;min-height:0}
+
+/* ---------- barra lateral ---------- */
+.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;font-weight:750;letter-spacing:-.02em}
+.brand img{width:26px;height:26px;border-radius:7px}
+.nav{padding:6px 10px 10px;display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1}
+.nav button{display:flex;align-items:center;gap:11px;border:0;background:none;padding:9px 11px;border-radius:11px;text-align:left;font-size:13px;color:#33445c}
+.nav button svg{width:17px;height:17px;flex:0 0 17px;opacity:.75}
+.nav button:hover{background:rgba(15,27,45,.05)}
+.nav button.on{background:var(--brand-soft);color:var(--brand);font-weight:650}
+.nav .sep{height:1px;background:var(--line);margin:8px 6px}
+.side-foot{padding:12px;border-top:1px solid var(--line)}
+.usage{background:var(--bg);border-radius:12px;padding:11px 12px}
+.usage b{font-size:12px;display:block}
+.usage span{font-size:11.5px;color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:rgba(15,27,45,.1);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--brand);width:0;border-radius:99px;transition:width .4s}
+
+/* ---------- principal ---------- */
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);min-width:0;flex:1}
+.crumbs b{color:var(--ink);font-weight:650}
+.crumbs button{border:0;background:none;color:var(--muted);padding:2px 4px;border-radius:6px;font-size:13px}
+.crumbs button:hover{background:rgba(15,27,45,.06)}
+.tools{display:flex;align-items:center;gap:6px}
+.search{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.search input{border:0;background:none;outline:none;font-size:13px;width:150px}
+.iconb{border:0;background:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#41526a}
+.iconb:hover{background:rgba(15,27,45,.06)}
+.iconb.on{background:var(--brand-soft);color:var(--brand)}
+.primary{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:9px 14px;font-weight:650;font-size:13px}
+.primary:disabled{opacity:.55}
+.ghost{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-weight:600;font-size:12.5px}
+
+.body{flex:1;min-height:0;overflow:auto;padding:14px 16px 24px}
+.sec-title{font-size:12px;font-weight:750;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:6px 0 10px}
+
+/* cuadrícula */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;cursor:pointer;position:relative;overflow:hidden}
+.card:hover{border-color:rgba(11,75,214,.4);box-shadow:0 8px 20px -14px rgba(11,75,214,.6)}
+.card .thumb{height:74px;border-radius:10px;background:var(--bg);display:grid;place-items:center;overflow:hidden}
+.card .thumb img{width:100%;height:100%;object-fit:cover}
+.card .thumb svg{width:34px;height:34px;opacity:.65}
+.card .nm{font-size:12.5px;font-weight:600;line-height:1.25;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:11px;color:var(--muted)}
+.card .star{position:absolute;top:8px;right:8px;border:0;background:rgba(255,255,255,.9);border-radius:8px;width:24px;height:24px;display:grid;place-items:center;font-size:12px;opacity:0}
+.card:hover .star,.card .star.on{opacity:1}
+.card .star.on{color:#f5a524}
+
+/* lista */
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);background:#fbfcfe;cursor:pointer;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid rgba(15,27,45,.06);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+tr:hover td{background:rgba(11,75,214,.04)}
+td.name{display:flex;align-items:center;gap:9px;font-weight:600;max-width:none}
+td.name svg{width:16px;height:16px;opacity:.7;flex:0 0 16px}
+
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:60px 20px;color:var(--muted);text-align:center}
+.empty svg{width:46px;height:46px;opacity:.35}
+
+/* panel de consumo */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);background:var(--panel);border-left:1px solid var(--line);
+  box-shadow:-20px 0 60px -30px rgba(0,0,0,.4);transform:translateX(105%);transition:transform .38s cubic-bezier(.16,1,.3,1);z-index:40;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}
+.drawer h3{font-size:14px}
+.drawer .cnt{padding:16px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat h4{font-size:12.5px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.stat .big{font-size:20px;font-weight:750;letter-spacing:-.02em}
+.stat .rows{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:8px}
+.stat .na{font-size:11.5px;color:var(--muted);background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.4}
+
+/* menú contextual */
+.menu{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px -20px rgba(0,0,0,.4);padding:6px;min-width:190px;display:none}
+.menu.on{display:block}
+.menu button{display:flex;width:100%;align-items:center;gap:9px;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:12.5px;text-align:left}
+.menu button:hover{background:rgba(15,27,45,.06)}
+.menu button.danger{color:#b42318}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#0f1b2d;color:#fff;padding:11px 16px;border-radius:12px;font-size:12.5px;opacity:0;pointer-events:none;transition:.3s;z-index:80}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* login */
+.login{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(160deg,#0b1a33,#123a6b);z-index:70;padding:24px}
+.login .box{background:#fff;border-radius:22px;padding:28px;max-width:420px;text-align:center;box-shadow:0 40px 90px -30px rgba(0,0,0,.6)}
+.login h2{font-size:19px;margin-bottom:8px}
+.login p{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:18px}
+.login .primary{width:100%;padding:12px}
+.login .note{font-size:11.5px;color:var(--muted);margin-top:14px}
+.login[hidden]{display:none}
+
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:250px;z-index:50;transform:translateX(-105%);transition:transform .3s}
+  .side.on{transform:none}
+  .top{padding:10px 12px}
+  .search input{width:96px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .hide-mob{display:none!important}
+  td.loc,th.loc{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app" hidden>
+  <aside class="side" id="side">
+    <div class="brand"><img src="/icons/archivos.png" alt=""><span>Archivos</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="usage">
+        <b>Almacenamiento</b>
+        <span id="miniUso">—</span>
+        <div class="bar"><i id="miniBar"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <button class="iconb" id="btnSide" aria-label="Menú" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4.2 4.2"/></svg>
+          <input id="q" type="search" placeholder="Buscar" autocomplete="off">
+        </label>
+        <button class="iconb" id="btnView" aria-label="Vista">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+        </button>
+        <button class="iconb" id="btnSort" aria-label="Ordenar" title="Ordenar A-Z">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M4 12h7M4 17h5"/><path d="M17 5v14M17 19l3-3M17 19l-3-3"/></svg>
+        </button>
+        <button class="ghost hide-mob" id="btnNew">Nueva carpeta</button>
+        <button class="ghost hide-mob" id="btnUp">Subir</button>
+        <button class="iconb" id="btnUsage" aria-label="Consumo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="body" id="body"><div class="empty">Cargando…</div></div>
+  </main>
+
+  <aside class="drawer" id="drawer">
+    <header><h3>Consumo de infraestructura</h3><button class="iconb" id="drawerX" aria-label="Cerrar">✕</button></header>
+    <div class="cnt">
+      <section class="stat">
+        <h4>Almacenamiento en la nube <span id="stTag" class="meta"></span></h4>
+        <div class="big" id="stUsado">—</div>
+        <div class="bar"><i id="stBar"></i></div>
+        <div class="rows"><span id="stLibre">—</span><span id="stPct"></span></div>
+        <div class="na" id="stNota">Consultando Puter…</div>
+      </section>
+      <section class="stat">
+        <h4>Consumo de inteligencia artificial</h4>
+        <div class="big" id="iaUso">—</div>
+        <div class="bar"><i id="iaBar"></i></div>
+        <div class="rows"><span id="iaDisp">—</span><span id="iaPct"></span></div>
+        <div class="na" id="iaNota">Consultando Puter…</div>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<div class="menu" id="menu"></div>
+<div class="toast" id="toast"></div>
+
+<div class="login" id="login" hidden>
+  <div class="box">
+    <img src="/icons/archivos.png" alt="" width="52" height="52" style="border-radius:14px;margin-bottom:14px">
+    <h2>Conecta tu cuenta de Puter</h2>
+    <p>Archivos trabaja directamente sobre tu almacenamiento de Puter. Inicia sesión con tu cuenta (puedes usar X/Twitter si la tienes vinculada) y verás tus carpetas aquí mismo.</p>
+    <button class="primary" id="btnLogin">Iniciar sesión con Puter</button>
+    <div class="note" id="loginNote">Tus archivos siguen alojados en Puter. Domingo.tech OS solo los muestra y los gestiona.</div>
+  </div>
+</div>
+
+<input type="file" id="fileUp" multiple hidden>
+<script src="https://js.puter.com/v2/"></script>
+<script src="/archivos/app.js"></script>
+</body>
+</html>
