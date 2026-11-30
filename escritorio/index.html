@@ -647,8 +647,19 @@
   function saveState(){ try{ localStorage.setItem(KEY,JSON.stringify({items:items})); }catch(e){} }
   function ensureItems(){
     var saved=loadState();
-    if(saved){ items=saved; return; }
-    items=apps.map(function(a){return {t:'app',s:a.slug}});
+    items = saved ? saved : apps.map(function(a){return {t:'app',s:a.slug}});
+    /* La Tienda es una app del sistema: va siempre en el escritorio de todos. */
+    var hayTienda = items.some(function(it){ return it.t==='app' && it.s==='tienda'; });
+    if(!hayTienda && appBySlug('tienda')) items.push({t:'app',s:'tienda'});
+    /* El Panel entra por defecto una sola vez; si el usuario lo quita, no vuelve. */
+    var yaPuso = false;
+    try{ yaPuso = localStorage.getItem('dg.panel.default')==='1'; }catch(e){}
+    if(!yaPuso && appBySlug('panel')){
+      var hayPanel = items.some(function(it){ return it.t==='app' && it.s==='panel'; });
+      if(!hayPanel) items.push({t:'app',s:'panel'});
+      try{ localStorage.setItem('dg.panel.default','1'); }catch(e){}
+    }
+    saveState();
   }
   function toast(msg){ hint.textContent=msg; hint.classList.add('on'); clearTimeout(hint._t); hint._t=setTimeout(function(){hint.classList.remove('on')},1900); }
 
@@ -710,8 +721,7 @@
     /* Tienda y Panel son aplicaciones independientes: no se muestran como iconos del escritorio. */
     var list=items.filter(function(it){
       if(it.t!=='app') return true;
-      if(it.s==='tienda'||it.s==='panel') return false;   /* apps independientes */
-      return !!appBySlug(it.s);                            /* fuera las que ya no estan en el catalogo */
+      return !!appBySlug(it.s);   /* fuera solo las que ya no estan en el catalogo */
     });
     if(term){
       list=[];
@@ -1154,6 +1164,10 @@
   })();
 
   function quitarDelEscritorio(slug){
+    if(slug==='tienda'){
+      if(typeof toast==='function') toast('La Tienda es obligatoria: no se puede quitar del escritorio');
+      return;
+    }
     try{
       var l=(window.DESK?window.DESK.getItems():[]).filter(function(it){ return !(it.t==='app' && it.s===slug); });
       /* Sincroniza con la tienda: el botón vuelve a "Instalar".
@@ -1612,6 +1626,10 @@
   .fsheet .card{animation:dgUp .44s cubic-bezier(.16,1,.3,1) both}
   @keyframes dgUp{from{transform:translateY(26px) scale(.97);opacity:0}to{transform:none;opacity:1}}
   .tile .box{transition:transform .22s cubic-bezier(.16,1,.3,1), box-shadow .22s ease}
+
+  /* Una sola capa: la barra blanca de iconos. Sin fondo oscuro debajo. */
+  .pc-shelf{background:transparent!important;border:0!important;box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}
   /* El boton flotante de navegacion ya no hace falta */
   #recFab{display:none!important}
 </style>

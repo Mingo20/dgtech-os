@@ -165,7 +165,7 @@ const installed = {
         }
       } catch (e) {}
       if (!enEscritorio) {
-        enEscritorio = (state.apps || []).map((a) => a.slug).filter((s) => s !== 'tienda' && s !== 'panel');
+        enEscritorio = (state.apps || []).map((a) => a.slug);
       }
       l = enEscritorio;
       this.save(l);
