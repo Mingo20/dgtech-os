@@ -791,6 +791,38 @@
     icon: function(a){ return iconOf(a); },
     toast: function(m){ toast(m); },
     openBg: function(){ openBg(); },
+    abrirCal: function(){
+      try{
+        var g=document.getElementById('calGrid');
+        if(g){
+          var hoy=new Date(), y=hoy.getFullYear(), m=hoy.getMonth();
+          var inicio=(new Date(y,m,1).getDay()+6)%7, dias=new Date(y,m+1,0).getDate();
+          var meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+          var t=document.getElementById('calTitulo'); if(t) t.textContent=meses[m]+' '+y;
+          var html='';
+          for(var i=0;i<inicio;i++) html+='<button class="fuera" disabled></button>';
+          for(var dd=1;dd<=dias;dd++){ var es=(dd===hoy.getDate()); html+='<button class="'+(es?'hoy':'')+'" '+(es?'':'disabled')+'>'+dd+'</button>'; }
+          g.innerHTML=html;
+          var f=document.getElementById('calHoy');
+          if(f) f.textContent='Hoy es '+hoy.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+        }
+        document.getElementById('dgCal').classList.add('on');
+        var sc=document.getElementById('dgScrim'); if(sc) sc.classList.add('on');
+      }catch(e){}
+    },
+    abrirMapa: function(){
+      try{
+        var f=document.getElementById('mapFrame');
+        if(f && !f.getAttribute('src')){
+          var bbox='-69.99,18.42,-69.82,18.53';
+          f.src='https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik&marker=18.4861,-69.9312';
+          var a=document.getElementById('mapAbrir');
+          if(a) a.href='https://www.openstreetmap.org/?mlat=18.4861&mlon=-69.9312#map=14/18.4861/-69.9312';
+        }
+        document.getElementById('dgMap').classList.add('on');
+        var sc=document.getElementById('dgScrim'); if(sc) sc.classList.add('on');
+      }catch(e){}
+    },
     reload: function(){ try{ render(); }catch(e){} },
     abrirRecientes: function(){ abrirRecientes(); },
     cerrarRecientes: function(){ cerrarRecientes(); },
@@ -1003,10 +1035,22 @@
   }
   function dock(){
     var d=document.getElementById('pcDock'); if(!d) return;
-    d.innerHTML=''
-      +'<a href="/tienda/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9"/><path d="M4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3"/></svg>Tienda</a>'
-      +'<a href="/escritorio" class="activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Escritorio</a>'
-      +'<a href="/tienda/#/admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>Admin</a>';
+    var ico={
+      mapa:'<path d="M9 3 3 5.5v15L9 18l6 3 6-2.5v-15L15 6 9 3z"/><path d="M9 3v15"/><path d="M15 6v15"/>',
+      ajustes:'<path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2.2"/><path d="M4 17h4"/><path d="M12 17h8"/><circle cx="10" cy="17" r="2.2"/>',
+      calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>'
+    };
+    function a(k,txt){ return '<a href="#" data-dock="'+k+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ico[k]+'</svg>'+txt+'</a>'; }
+    d.innerHTML = a('mapa','Mapa') + a('ajustes','Ajustes') + a('calendario','Calendario');
+    d.querySelectorAll('[data-dock]').forEach(function(el){
+      el.onclick=function(e){
+        e.preventDefault();
+        var k=el.getAttribute('data-dock');
+        if(k==='ajustes'){ try{ window.DESK.openBg(); }catch(err){} return; }
+        if(k==='calendario'){ try{ window.DESK.abrirCal(); }catch(err){} return; }
+        if(k==='mapa'){ try{ window.DESK.abrirMapa(); }catch(err){} return; }
+      };
+    });
   }
 
   document.getElementById('q').addEventListener('input',function(e){ q=e.target.value; render(); });
@@ -1630,6 +1674,12 @@
   /* Una sola capa: la barra blanca de iconos. Sin fondo oscuro debajo. */
   .pc-shelf{background:transparent!important;border:0!important;box-shadow:none!important;
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}
+
+  /* PC: el mapa y el calendario viven en la barra inferior, no en la barra de accesos rapidos */
+  .pc-grid .tile[data-extra="calendario"],
+  .pc-grid .tile[data-extra="mapa"]{display:none!important}
+  /* Los paneles de calendario y mapa vuelven a abrirse (estaban desactivados) */
+  #dgCal.on,#dgMap.on,.dg-cal.on,.dg-map.on{display:flex!important;visibility:visible!important}
   /* El boton flotante de navegacion ya no hace falta */
   #recFab{display:none!important}
 </style>

@@ -15,8 +15,10 @@ const PROPIAS = [
   {
     slug: 'pedipos',
     iconUrl: '/icons/pedipos.png',
-    appUrl: '/apps/pedipos/',
-    installUrl: '/apps/pedipos/?instalar=1',
+    appUrl: 'https://pedipos.pages.dev/',
+    installUrl: 'https://pedipos.pages.dev/?instalar=1',
+    previewUrl: 'https://pedipos.pages.dev/',
+    downloadUrl: 'https://pedipos.pages.dev/',
   },
   {
     slug: 'planapp',
@@ -74,10 +76,10 @@ const PROPIAS = [
     iconUrl: '/icons/tienda.png',
     iconEmoji: '🛍',
     emoji: '🛍',
-    appUrl: '/tienda/',
-    installUrl: '/tienda/?instalar=1',
-    previewUrl: '/tienda/',
-    downloadUrl: PAGES + '/tienda/',
+    appUrl: 'https://dgtech-tienda.pages.dev/',
+    installUrl: 'https://dgtech-tienda.pages.dev/?instalar=1',
+    previewUrl: 'https://dgtech-tienda.pages.dev/',
+    downloadUrl: 'https://dgtech-tienda.pages.dev/',
     platforms: ['Android', 'iOS', 'PC'],
     verified: true,
     installs: 0,
@@ -97,10 +99,10 @@ const PROPIAS = [
     iconUrl: '/icons/panel.png',
     iconEmoji: '🎛',
     emoji: '🎛',
-    appUrl: '/panel/',
-    installUrl: '/panel/?instalar=1',
-    previewUrl: '/panel/',
-    downloadUrl: PAGES + '/panel/',
+    appUrl: 'https://dgtech-panel.pages.dev/',
+    installUrl: 'https://dgtech-panel.pages.dev/?instalar=1',
+    previewUrl: 'https://dgtech-panel.pages.dev/',
+    downloadUrl: 'https://dgtech-panel.pages.dev/',
     platforms: ['Android', 'iOS', 'PC'],
     verified: true,
     installs: 0,
@@ -173,6 +175,15 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const ruta = url.pathname;
+
+
+    /* Tienda y Panel viven en su propio dominio: aqui solo se redirige. */
+    if (ruta === '/tienda' || ruta === '/tienda/' || ruta.startsWith('/tienda/#')) {
+      return Response.redirect('https://dgtech-tienda.pages.dev/' + (url.hash || ''), 302);
+    }
+    if (ruta === '/panel' || ruta === '/panel/' || ruta.startsWith('/panel/#')) {
+      return Response.redirect('https://dgtech-panel.pages.dev/#/admin', 302);
+    }
 
     if (ruta.startsWith('/api/')) {
       const res = await pasar(request, ruta);

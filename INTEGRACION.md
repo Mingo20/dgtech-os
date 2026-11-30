@@ -32,10 +32,15 @@ de la aplicación, no la raíz del repositorio), `iconUrl`, `installUrl` y `down
 
 ## 4. Aplicaciones actuales
 
-| App | Dirección |
-|---|---|
-| PediPOS | `/apps/pedipos/` |
-| PlanApp | `https://mingo20.github.io/colegio-reformado-esperanza/plan-docente-inicial.html` |
-| FirmAbal | `https://mingo20.github.io/firmabal-pwa/` |
-| DGTech Tienda | `/tienda/` |
-| DGTech Panel | `/panel/` |
+Cada aplicación vive en su propio dominio y se despliega por separado.
+
+| App | Dominio | Repositorio |
+|---|---|---|
+| PediPOS | https://pedipos.pages.dev | `Mingo20/pedipos` |
+| PlanApp | https://mingo20.github.io/colegio-reformado-esperanza/plan-docente-inicial.html | `Mingo20/colegio-reformado-esperanza` |
+| FirmAbal | https://mingo20.github.io/firmabal-pwa/ | `Mingo20/firmabal-pwa` |
+| DGTech Tienda | https://dgtech-tienda.pages.dev | `Mingo20/dgtech-tienda` |
+| DGTech Panel | https://dgtech-panel.pages.dev | `Mingo20/dgtech-panel` |
+
+El sistema operativo (https://os-dgtech.pages.dev) ya no sirve copias propias de
+Tienda ni de Panel: `/tienda/` y `/panel/` redirigen a sus dominios.
