@@ -13,6 +13,48 @@ const FUERA = ['planmariposa', 'claseinteractiva'];
 /* Fichas propias de esta capa. */
 const PROPIAS = [
   {
+    slug: 'calendario',
+    name: 'Calendario',
+    category: 'Sistema',
+    developer: 'Domingo.tech',
+    tagline: 'El centro de organizacion temporal del sistema.',
+    description: 'Servicio central de Calendario: reune los compromisos de todas las aplicaciones, la agenda del dia, los recordatorios y detecta choques de horario. Funciona como aplicacion independiente y comparte los eventos con el resto del sistema.',
+    platforms: ['Android', 'iOS', 'PC'],
+    verified: true,
+    installs: 0,
+    rating: 0,
+    ratingCount: 0,
+    featured: true,
+    status: 'approved',
+    available: true,
+    iconUrl: '/icons/calendario.png',
+    appUrl: 'https://dgtech-calendario.pages.dev/',
+    installUrl: 'https://dgtech-calendario.pages.dev/?instalar=1',
+    previewUrl: 'https://dgtech-calendario.pages.dev/',
+    downloadUrl: 'https://dgtech-calendario.pages.dev/',
+  },
+  {
+    slug: 'mapa',
+    name: 'Mapa',
+    category: 'Sistema',
+    developer: 'Domingo.tech',
+    tagline: 'Tu contexto geografico dentro del sistema.',
+    description: 'Servicio central de Ubicacion: guarda tus lugares, calcula la distancia real a tus compromisos y te avisa cuando estas cerca de una reunion. Funciona como aplicacion independiente.',
+    platforms: ['Android', 'iOS', 'PC'],
+    verified: true,
+    installs: 0,
+    rating: 0,
+    ratingCount: 0,
+    featured: true,
+    status: 'approved',
+    available: true,
+    iconUrl: '/icons/mapa.png',
+    appUrl: 'https://dgtech-mapa.pages.dev/',
+    installUrl: 'https://dgtech-mapa.pages.dev/?instalar=1',
+    previewUrl: 'https://dgtech-mapa.pages.dev/',
+    downloadUrl: 'https://dgtech-mapa.pages.dev/',
+  },
+  {
     slug: 'pedipos',
     iconUrl: '/icons/pedipos.png',
     appUrl: 'https://pedipos.pages.dev/',
@@ -257,3 +299,4 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+

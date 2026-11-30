@@ -44,3 +44,21 @@ Cada aplicación vive en su propio dominio y se despliega por separado.
 
 El sistema operativo (https://os-dgtech.pages.dev) ya no sirve copias propias de
 Tienda ni de Panel: `/tienda/` y `/panel/` redirigen a sus dominios.
+
+## 5. Servicios centrales (DTOS)
+
+Calendario, Ubicación, Archivos, Inteligencia y Notificaciones son servicios del
+sistema, no funciones sueltas. Viven en `/services.js` y se exponen como `window.DTOS`:
+
+| Servicio | API | App propia |
+|---|---|---|
+| Calendario | `DTOS.calendario.crear/entre/proximos/actualizar/borrar/choques` | https://dgtech-calendario.pages.dev |
+| Ubicación | `DTOS.ubicacion.posicion/lugares/agregar/distanciaKm/buscarDireccion` | https://dgtech-mapa.pages.dev |
+| Archivos | `DTOS.archivos.listar/guardar` | https://dgtech-archivos.pages.dev |
+| Inteligencia | `DTOS.ia.preguntar` | — |
+| Notificaciones | `DTOS.notificaciones.avisar/lista/leer/limpiar` | campana del escritorio |
+
+Los datos se guardan en la cuenta de Puter (`puter.kv`) y se replican en el
+navegador. Si no hay sesión de Puter, cada app trabaja con su copia local sin
+bloquearse. Cualquier app nueva que cargue `services.js` entra al ecosistema:
+crea un evento y aparece en Calendario, o avisa y aparece en la campana.

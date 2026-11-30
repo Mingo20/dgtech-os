@@ -1094,8 +1094,8 @@
           e.preventDefault();
           var k=el.getAttribute('data-dock');
           if(k==='ajustes'){ try{ window.DGCONFIG.abrir(); }catch(err){ try{ window.DESK.openBg(); }catch(e2){} } return; }
-          if(k==='calendario'){ try{ window.DESK.abrirCal(); }catch(err){} return; }
-          if(k==='mapa'){ try{ window.DESK.abrirMapa(); }catch(err){} return; }
+          if(k==='calendario'){ try{ abrirApp('calendario'); }catch(err){} return; }
+          if(k==='mapa'){ try{ abrirApp('mapa'); }catch(err){} return; }
         };
       });
     };
@@ -1936,5 +1936,42 @@
   montar('dgCal'); montar('dgMap');
 })();
 </script>
+
+<style id="os-servicios-css">
+  .nt-btn{position:relative;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#e8eef8;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);margin-left:6px}
+  .nt-btn svg{width:18px;height:18px}
+  .nt-btn:hover{background:rgba(255,255,255,.22)}
+  .nt-btn i{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;border-radius:9px;background:#e5484d;color:#fff;
+    font-size:9.5px;font-style:normal;font-weight:800;display:none;place-items:center;padding:0 3px;line-height:15px}
+  .nt-btn.nt-flotante{position:fixed;right:18px;top:18px;z-index:8500;background:rgba(9,20,34,.55);backdrop-filter:blur(14px)}
+  .nt-panel{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);background:#fff;color:#0f1b2d;z-index:8800;
+    transform:translateX(105%);transition:transform .42s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;
+    box-shadow:-24px 0 60px -30px rgba(0,0,0,.5);border-radius:18px 0 0 18px}
+  .nt-panel.on{transform:none}
+  .nt-panel header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px;border-bottom:1px solid rgba(15,27,45,.09)}
+  .nt-panel h3{margin:0;font-size:15.5px;font-weight:750;letter-spacing:-.02em}
+  .nt-acc{display:flex;gap:4px}
+  .nt-acc button{border:0;background:rgba(15,27,45,.06);color:#0f1b2d;font-size:11.5px;font-weight:700;padding:6px 9px;border-radius:8px;cursor:pointer}
+  .nt-acc button:hover{background:rgba(15,27,45,.12)}
+  .nt-lista{flex:1;overflow:auto;padding:10px}
+  .nt-item{display:flex;gap:10px;padding:11px 10px;border-radius:12px;margin-bottom:4px}
+  .nt-item:hover{background:#f4f7fc}
+  .nt-item.nuevo{background:#eef4ff}
+  .nt-ico{width:32px;height:32px;border-radius:10px;background:#eef2f8;display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+  .nt-txt{min-width:0;flex:1}
+  .nt-txt b{display:block;font-size:13px;font-weight:680;line-height:1.3}
+  .nt-txt span{display:block;font-size:11.5px;color:#64748b;line-height:1.35;margin-top:1px}
+  .nt-txt small{display:block;font-size:10px;color:#94a3b8;margin-top:4px;text-transform:capitalize}
+  .nt-vacio{padding:34px 16px;text-align:center;color:#64748b;font-size:12.5px;line-height:1.6}
+  .nt-vacio span{font-size:11.5px;color:#94a3b8}
+  @media (max-width:900px){ .nt-panel{width:100vw;border-radius:0} }
+</style>
+
+<script src="https://js.puter.com/v2/" async></script>
+<script src="/services.js"></script>
+<script src="/os-servicios.js"></script>
+<style>/* paneles fuera de servicio: ahora son aplicaciones */
+  #dgCal,#dgMap,.dg-cal,.dg-map{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 </body>
 </html>
