@@ -1,6 +1,6 @@
 /* DGTech panel: service worker. Red primero, cache como respaldo sin internet. */
 const CACHE = 'dgpanel-v1';
-const SHELL = ['/panel/', '/panel/manifest.webmanifest', '/styles.css', '/app.js', '/admin-view.js', '/logo-64.png', '/panel/icon-192.png'];
+const SHELL = ['/', '/manifest.webmanifest', '/styles.css', '/app.js', '/admin-view.js', '/logo-64.png', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
@@ -21,6 +21,6 @@ self.addEventListener('fetch', (e) => {
         caches.open(CACHE).then((c) => c.put(req, copia)).catch(() => {});
         return res;
       })
-      .catch(() => caches.match(req).then((r) => r || caches.match('/panel/')))
+      .catch(() => caches.match(req).then((r) => r || caches.match('/')))
   );
 });

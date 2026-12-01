@@ -1,6 +1,6 @@
 /* DGTech tienda: service worker. Red primero, cache como respaldo sin internet. */
 const CACHE = 'dgtienda-v1';
-const SHELL = ['/tienda/', '/tienda/manifest.webmanifest', '/styles.css', '/app.js', '/admin-view.js', '/logo-64.png', '/tienda/icon-192.png'];
+const SHELL = ['/', '/manifest.webmanifest', '/styles.css', '/app.js', '/admin-view.js', '/logo-64.png', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
@@ -21,6 +21,6 @@ self.addEventListener('fetch', (e) => {
         caches.open(CACHE).then((c) => c.put(req, copia)).catch(() => {});
         return res;
       })
-      .catch(() => caches.match(req).then((r) => r || caches.match('/tienda/')))
+      .catch(() => caches.match(req).then((r) => r || caches.match('/')))
   );
 });

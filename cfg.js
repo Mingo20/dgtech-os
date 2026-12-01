@@ -150,8 +150,8 @@
       h += '<h3>Cuenta</h3><div id="cfgCuenta" class="cfg-info">Consultando…</div>';
       h += '<h3 class="cfg-sub">Servicios vinculados</h3><div class="cfg-info">' +
         '<div><span>Puter</span><b id="cfgPuterEstado">Sin conectar</b></div>' +
-        '<div><span>Tienda DGTech</span><b>Conectada</b></div>' +
-        '<div><span>Panel DGTech</span><b>Conectado</b></div>' +
+        '<div><span>Tienda Domingo</span><b>Conectada</b></div>' +
+        '<div><span>Panel Domingo</span><b>Conectado</b></div>' +
         '</div>';
       h += fila('Cuenta de Puter', 'Con ella funcionan Archivos y los servicios de IA.', '<button type="button" class="cfg-btn" id="cfgPuter">Conectar con Puter</button>');
       h += nota('La sesión de Puter se guarda en el propio proveedor, no en este equipo.');

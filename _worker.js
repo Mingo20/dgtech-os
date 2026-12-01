@@ -1,4 +1,4 @@
-/* DGTech OS en Pages (modo avanzado).
+/* Domingo OS en Pages (modo avanzado).
    - /api/*  se reenvia al backend real; el catalogo se ajusta aqui (altas y bajas).
    - /apps/* se reenvia al worker para servir las aplicaciones instalables.
    - todo lo demas se sirve desde los archivos estaticos del proyecto. */
@@ -12,6 +12,27 @@ const FUERA = ['planmariposa', 'claseinteractiva'];
 
 /* Fichas propias de esta capa. */
 const PROPIAS = [
+  {
+    slug: 'configuracion',
+    name: 'Configuración',
+    category: 'Sistema',
+    developer: 'Domingo',
+    tagline: 'El centro de control del sistema.',
+    description: 'Centro de configuración de Domingo OS: fondo, tema, iconos, fecha y hora, aplicaciones instaladas, cuenta de Puter, almacenamiento, privacidad e inteligencia artificial. Todo lo que cambia aquí se aplica al escritorio.',
+    platforms: ['Android', 'iOS', 'PC'],
+    verified: true,
+    installs: 0,
+    rating: 0,
+    ratingCount: 0,
+    featured: true,
+    status: 'approved',
+    available: true,
+    iconUrl: '/icons/configuracion.png',
+    appUrl: '/configuracion/',
+    installUrl: '/configuracion/',
+    previewUrl: '/configuracion/',
+    downloadUrl: '/configuracion/',
+  },
   {
     slug: 'integraciones',
     name: 'Centro de integraciones',
@@ -49,10 +70,10 @@ const PROPIAS = [
     status: 'approved',
     available: true,
     iconUrl: '/icons/calendario.png',
-    appUrl: 'https://dgtech-calendario.pages.dev/',
-    installUrl: 'https://dgtech-calendario.pages.dev/?instalar=1',
-    previewUrl: 'https://dgtech-calendario.pages.dev/',
-    downloadUrl: 'https://dgtech-calendario.pages.dev/',
+    appUrl: '/calendario/',
+    installUrl: '/calendario/?instalar=1',
+    previewUrl: '/calendario/',
+    downloadUrl: '/calendario/',
   },
   {
     slug: 'mapa',
@@ -70,10 +91,10 @@ const PROPIAS = [
     status: 'approved',
     available: true,
     iconUrl: '/icons/mapa.png',
-    appUrl: 'https://dgtech-mapa.pages.dev/',
-    installUrl: 'https://dgtech-mapa.pages.dev/?instalar=1',
-    previewUrl: 'https://dgtech-mapa.pages.dev/',
-    downloadUrl: 'https://dgtech-mapa.pages.dev/',
+    appUrl: '/mapa/',
+    installUrl: '/mapa/?instalar=1',
+    previewUrl: '/mapa/',
+    downloadUrl: '/mapa/',
   },
   {
     slug: 'pedipos',
@@ -87,7 +108,7 @@ const PROPIAS = [
     slug: 'planapp',
     name: 'PlanApp',
     category: 'Educación',
-    developer: 'DGTech',
+    developer: 'Domingo',
     tagline: 'Panel docente: planificación, asistencia y boletines.',
     description: 'PlanApp reune la planificacion mensual, la asistencia, las calificaciones y los boletines del docente en un solo panel, alineado al curriculo oficial del Ministerio de Educacion. Se instala y funciona como aplicacion independiente.',
     iconUrl: '/icons/planapp.png',
@@ -110,7 +131,7 @@ const PROPIAS = [
     slug: 'firmabal',
     name: 'FirmAbal',
     category: 'Gestión',
-    developer: 'DGTech',
+    developer: 'Domingo',
     tagline: 'Captura territorial de afiliaciones con lectura de cédula.',
     description: 'FirmAbal digitaliza la captura de afiliaciones en campo: lee la cedula, valida los datos y guarda cada registro aunque no haya internet, para sincronizarlo despues. Funciona como aplicacion instalable en el telefono o la tableta.',
     iconUrl: '/icons/firmabal.png',
@@ -133,15 +154,15 @@ const PROPIAS = [
     slug: 'archivos',
     name: 'Archivos',
     category: 'Sistema',
-    developer: 'DGTech',
+    developer: 'Domingo',
     tagline: 'Tus archivos de Puter, dentro del sistema.',
     description: 'Explorador de archivos de Domingo.tech OS conectado a tu cuenta de Puter: navega, sube, descarga, renombra, mueve y elimina archivos reales, y consulta lo que ocupa tu almacenamiento.',
     iconUrl: '/icons/archivos.png',
     iconEmoji: '🗂',
     emoji: '🗂',
-    appUrl: 'https://dgtech-archivos.pages.dev/',
-    installUrl: 'https://dgtech-archivos.pages.dev/?instalar=1',
-    previewUrl: 'https://dgtech-archivos.pages.dev/',
+    appUrl: '/archivos/',
+    installUrl: '/archivos/?instalar=1',
+    previewUrl: '/archivos/',
     downloadUrl: PAGES + '/archivos/',
     platforms: ['Android', 'iOS', 'PC'],
     verified: true,
@@ -154,18 +175,18 @@ const PROPIAS = [
   },
   {
     slug: 'tienda',
-    name: 'DGTech Tienda',
+    name: 'Tienda',
     category: 'Comercio',
-    developer: 'DGTech',
-    tagline: 'Toda la tienda de aplicaciones DGTech en su propia app.',
-    description: 'Catalogo completo de aplicaciones DGTech: descubre, instala y actualiza las apps del ecosistema desde un solo lugar. Se instala en Android, iPhone y PC y funciona sin conexion.',
+    developer: 'Domingo',
+    tagline: 'Toda la tienda de aplicaciones Domingo en su propia app.',
+    description: 'Catalogo completo de aplicaciones Domingo: descubre, instala y actualiza las apps del ecosistema desde un solo lugar. Se instala en Android, iPhone y PC y funciona sin conexion.',
     iconUrl: '/icons/tienda.png',
     iconEmoji: '🛍',
     emoji: '🛍',
-    appUrl: 'https://dgtech-tienda.pages.dev/',
-    installUrl: 'https://dgtech-tienda.pages.dev/?instalar=1',
-    previewUrl: 'https://dgtech-tienda.pages.dev/',
-    downloadUrl: 'https://dgtech-tienda.pages.dev/',
+    appUrl: '/tienda/',
+    installUrl: '/tienda/?instalar=1',
+    previewUrl: '/tienda/',
+    downloadUrl: '/tienda/',
     platforms: ['Android', 'iOS', 'PC'],
     verified: true,
     installs: 0,
@@ -177,18 +198,18 @@ const PROPIAS = [
   },
   {
     slug: 'panel',
-    name: 'DGTech Panel',
+    name: 'Panel',
     category: 'Gestión',
-    developer: 'DGTech',
+    developer: 'Domingo',
     tagline: 'Administra apps, clientes y licencias desde el telefono.',
-    description: 'Panel administrativo de DGTech Store: revisa apps publicadas, clientes, licencias y resumen del negocio. Se instala como aplicacion independiente y funciona sin conexion.',
+    description: 'Panel administrativo de Domingo Store: revisa apps publicadas, clientes, licencias y resumen del negocio. Se instala como aplicacion independiente y funciona sin conexion.',
     iconUrl: '/icons/panel.png',
     iconEmoji: '🎛',
     emoji: '🎛',
-    appUrl: 'https://dgtech-panel.pages.dev/',
-    installUrl: 'https://dgtech-panel.pages.dev/?instalar=1',
-    previewUrl: 'https://dgtech-panel.pages.dev/',
-    downloadUrl: 'https://dgtech-panel.pages.dev/',
+    appUrl: '/panel/',
+    installUrl: '/panel/?instalar=1',
+    previewUrl: '/panel/',
+    downloadUrl: '/panel/',
     platforms: ['Android', 'iOS', 'PC'],
     verified: true,
     installs: 0,
@@ -205,7 +226,7 @@ function ficha(app) {
     slug: app.slug,
     name: app.name,
     category: app.category || 'Aplicaciones',
-    developer: 'DGTech',
+    developer: 'Domingo',
     tagline: app.tagline || '',
     description: app.description || '',
     iconUrl: app.iconUrl || null,
@@ -264,14 +285,10 @@ export default {
 
 
     /* Tienda y Panel viven en su propio dominio: aqui solo se redirige. */
-    if (ruta === '/tienda' || ruta === '/tienda/' || ruta.startsWith('/tienda/#')) {
-      return Response.redirect('https://dgtech-tienda.pages.dev/' + (url.hash || ''), 302);
-    }
-    if (ruta === '/panel' || ruta === '/panel/' || ruta.startsWith('/panel/#')) {
-      return Response.redirect('https://dgtech-panel.pages.dev/#/admin', 302);
-    }
-    if (ruta === '/archivos' || ruta === '/archivos/') {
-      return Response.redirect('https://dgtech-archivos.pages.dev/', 302);
+
+    /* El Panel vive en /panel/ y su SPA arranca en la ruta de administración. */
+    if (ruta === '/panel' ) {
+      return Response.redirect('/panel/#/admin', 302);
     }
 
     if (ruta.startsWith('/api/')) {
