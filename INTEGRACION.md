@@ -62,3 +62,32 @@ Los datos se guardan en la cuenta de Puter (`puter.kv`) y se replican en el
 navegador. Si no hay sesión de Puter, cada app trabaja con su copia local sin
 bloquearse. Cualquier app nueva que cargue `services.js` entra al ecosistema:
 crea un evento y aparece en Calendario, o avisa y aparece en la campana.
+
+
+## 6. Domingo.tech Bridge (interoperabilidad)
+
+Servicio central en Base44 (Deno): `POST https://superagent-4abc0f58.base44.app/functions/bridge`
+
+Entidades: `BridgeApp` (registro), `BridgeGrant` (permisos), `BridgeEvent` (eventos y bandejas),
+`BridgeActionLog` (auditoria) y `BridgeFlow` (automatizaciones).
+
+| Accion | Que hace |
+|---|---|
+| `salud` | Estado del servicio y usuario autenticado |
+| `sembrar` | Registra las aplicaciones oficiales del ecosistema |
+| `registrar` / `estado` | Alta y estado de una aplicacion |
+| `catalogo` | Apps, capacidades, permisos y flujos del usuario |
+| `permiso` / `permisos` | Autorizar o revocar una capacidad |
+| `publicar` | Emite un evento (con clave de idempotencia) |
+| `bandeja` | La app recoge sus acciones pendientes |
+| `accion` | Pide una capacidad a otra app (exige permiso) |
+| `historial` | Acciones y eventos recientes |
+| `flujos`, `flujo_crear`, `flujo_alternar`, `flujo_ejecutar`, `flujo_borrar` | Flow |
+| `ia_proponer` | Propuesta de automatizacion a partir de lenguaje natural |
+
+Cliente oficial: `/bridge.js` expone `window.DTBRIDGE` con todos los metodos.
+El Centro de integraciones vive en `/integraciones/`.
+
+Reglas: ninguna app usa una capacidad de otra sin un `BridgeGrant` concedido por el usuario;
+toda accion queda en el historial; los eventos repetidos se descartan por `idempotency_key`;
+la entrega es por bandeja (la app destino recoge lo pendiente) y el calendario ya la consume.

@@ -13,6 +13,27 @@ const FUERA = ['planmariposa', 'claseinteractiva'];
 /* Fichas propias de esta capa. */
 const PROPIAS = [
   {
+    slug: 'integraciones',
+    name: 'Centro de integraciones',
+    category: 'Sistema',
+    developer: 'Domingo.tech',
+    tagline: 'Las conexiones entre tus aplicaciones, bajo tu control.',
+    description: 'Centro de integraciones de Domingo.tech OS: muestra las aplicaciones conectadas, las capacidades que ofrece cada una, los permisos que has autorizado, las automatizaciones de Flow y el historial de acciones entre aplicaciones.',
+    platforms: ['Android', 'iOS', 'PC'],
+    verified: true,
+    installs: 0,
+    rating: 0,
+    ratingCount: 0,
+    featured: true,
+    status: 'approved',
+    available: true,
+    iconUrl: '/icons/integraciones.png',
+    appUrl: '/integraciones/',
+    installUrl: '/integraciones/',
+    previewUrl: '/integraciones/',
+    downloadUrl: '/integraciones/',
+  },
+  {
     slug: 'calendario',
     name: 'Calendario',
     category: 'Sistema',

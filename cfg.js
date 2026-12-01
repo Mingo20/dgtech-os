@@ -219,6 +219,8 @@
 
     var abrir = document.getElementById('cfgArchivos');
     if (abrir) abrir.onclick = function () { location.href = 'https://dgtech-archivos.pages.dev/'; };
+    var integ = document.getElementById('cfgInteg');
+    if (integ) integ.onclick = function () { location.href = '/integraciones/'; };
 
     var borrar = document.getElementById('cfgBorrar');
     if (borrar) borrar.onclick = function () {

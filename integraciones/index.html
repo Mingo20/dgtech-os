@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1a33">
+<title>Centro de integraciones · Domingo.tech OS</title>
+<link rel="icon" href="/icons/integraciones.png">
+<style>
+  :root{
+    --tinta:#0f1b2d; --suave:#5b6b83; --linea:rgba(15,27,45,.10); --papel:#ffffff;
+    --fondo:#f2f5fa; --marca:#0b4bd6; --ok:#0b8f5f; --alerta:#c2410c; --radio:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Inter","SF Pro Display",-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--fondo);color:var(--tinta);-webkit-font-smoothing:antialiased}
+  header.top{display:flex;align-items:center;gap:14px;padding:16px 22px;background:#fff;border-bottom:1px solid var(--linea);
+    position:sticky;top:0;z-index:20}
+  .marca{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
+  .marca i{width:34px;height:34px;border-radius:11px;background:linear-gradient(150deg,#0b4bd6,#0a2f8f);
+    display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+  .marca small{display:block;font-weight:600;color:var(--suave);font-size:11.5px;letter-spacing:0}
+  .top .estado{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--suave)}
+  .punto{width:8px;height:8px;border-radius:50%;background:#cbd5e1}
+  .punto.on{background:var(--ok);box-shadow:0 0 0 3px rgba(11,143,95,.16)}
+  .btn{border:1px solid var(--linea);background:#fff;color:var(--tinta);border-radius:11px;padding:9px 14px;
+    font:600 13px/1 inherit;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(15,27,45,.5)}
+  .btn.pri{background:var(--marca);border-color:var(--marca);color:#fff}
+  .btn.pri:hover{background:#0a3fbb}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  main{max-width:1180px;margin:0 auto;padding:22px 22px 60px}
+  .resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .tarjeta{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:14px 16px}
+  .tarjeta span{display:block;font-size:12px;color:var(--suave);font-weight:600}
+  .tarjeta b{font-size:24px;letter-spacing:-.03em}
+
+  .tabs{display:flex;gap:6px;margin:6px 0 18px;flex-wrap:wrap}
+  .tab{border:0;background:transparent;padding:9px 14px;border-radius:11px;font:650 13.5px/1 inherit;
+    color:var(--suave);cursor:pointer}
+  .tab.on{background:#fff;color:var(--tinta);box-shadow:0 2px 10px -6px rgba(15,27,45,.5)}
+  .panel{display:none}
+  .panel.on{display:block;animation:entra .32s cubic-bezier(.16,1,.3,1)}
+  @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .app{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);margin-bottom:12px;overflow:hidden}
+  .app-cab{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+  .app-cab img{width:34px;height:34px;border-radius:10px;object-fit:cover;background:#eef2f8}
+  .app-cab h3{margin:0;font-size:14.5px;letter-spacing:-.01em}
+  .app-cab p{margin:2px 0 0;font-size:12px;color:var(--suave)}
+  .app-cab .der{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .et{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:#eef2f8;color:var(--suave)}
+  .et.ok{background:rgba(11,143,95,.12);color:var(--ok)}
+  .et.no{background:rgba(194,65,12,.12);color:var(--alerta)}
+  .caps{display:none;border-top:1px solid var(--linea);padding:6px 16px 14px}
+  .app.abierta .caps{display:block}
+  .cap{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(15,27,45,.08)}
+  .cap:last-child{border-bottom:0}
+  .cap div{min-width:0}
+  .cap b{font-size:13px;font-weight:650}
+  .cap small{display:block;color:var(--suave);font-size:11.5px;margin-top:2px}
+  .cap .acc{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+
+  .cambia{width:42px;height:24px;border-radius:999px;border:0;background:#d8e0ec;position:relative;cursor:pointer;transition:background .2s}
+  .cambia::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;
+    transition:transform .22s cubic-bezier(.16,1,.3,1);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .cambia.on{background:var(--ok)}
+  .cambia.on::after{transform:translateX(18px)}
+
+  .flujo{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:14px 16px;margin-bottom:12px}
+  .flujo h3{margin:0 0 4px;font-size:14.5px}
+  .flujo p{margin:0 0 10px;font-size:12.5px;color:var(--suave)}
+  .cadena{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .paso{font-size:11.5px;font-weight:650;background:#eef2f8;border-radius:9px;padding:6px 9px}
+  .paso.dis{background:rgba(11,143,95,.12);color:var(--ok)}
+  .flecha{color:#9aa8bd;font-size:12px}
+  .flujo .acc{display:flex;gap:8px;flex-wrap:wrap}
+
+  .fila{display:flex;gap:10px;align-items:center;padding:10px 12px;background:#fff;border:1px solid var(--linea);
+    border-radius:12px;margin-bottom:8px;font-size:12.5px}
+  .fila .quien{font-weight:650}
+  .fila .hora{margin-left:auto;color:var(--suave);font-size:11.5px;white-space:nowrap}
+
+  form.crear{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:16px;margin-bottom:16px}
+  .campo{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .campo label{font-size:12px;font-weight:650;color:var(--suave)}
+  input,select,textarea{font:inherit;font-size:13.5px;padding:10px 12px;border:1px solid var(--linea);
+    border-radius:11px;background:#fbfcfe;color:var(--tinta);width:100%}
+  textarea{min-height:76px;resize:vertical}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .acciones-form{display:flex;gap:8px;flex-wrap:wrap}
+
+  .aviso{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#0f1b2d;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;
+    transition:opacity .25s,transform .25s;z-index:90;max-width:90vw}
+  .aviso.on{opacity:1;transform:translate(-50%,0)}
+  .vacio{text-align:center;color:var(--suave);font-size:13px;padding:34px 10px}
+  .propuesta{border:1px solid rgba(11,75,214,.25);background:rgba(11,75,214,.04);border-radius:12px;padding:14px;margin-top:12px}
+  .propuesta h4{margin:0 0 6px;font-size:13px}
+  .propuesta ul{margin:8px 0 0 18px;padding:0;font-size:12.5px;color:var(--suave)}
+  @media (max-width:720px){
+    main{padding:14px}
+    .dos{grid-template-columns:1fr}
+    .cap{flex-wrap:wrap}
+    .cap .acc{margin-left:0;width:100%}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="marca"><i>⇄</i><div>Centro de integraciones<small>Domingo.tech Bridge</small></div></div>
+  <div class="estado"><span class="punto" id="punto"></span><span id="estadoTxt">Conectando…</span></div>
+</header>
+
+<main>
+  <div class="resumen">
+    <div class="tarjeta"><span>Aplicaciones</span><b id="rApps">—</b></div>
+    <div class="tarjeta"><span>Capacidades</span><b id="rCaps">—</b></div>
+    <div class="tarjeta"><span>Permisos activos</span><b id="rPerm">—</b></div>
+    <div class="tarjeta"><span>Automatizaciones</span><b id="rFlujos">—</b></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-p="apps">Aplicaciones</button>
+    <button class="tab" data-p="flujos">Automatizaciones</button>
+    <button class="tab" data-p="ia">Crear con IA</button>
+    <button class="tab" data-p="hist">Historial</button>
+    <button class="tab" data-p="prueba">Probar</button>
+  </div>
+
+  <section class="panel on" id="p-apps">
+    <div id="listaApps"><div class="vacio">Cargando aplicaciones…</div></div>
+  </section>
+
+  <section class="panel" id="p-flujos">
+    <div id="listaFlujos"><div class="vacio">Cargando automatizaciones…</div></div>
+    <form class="crear" id="formFlujo">
+      <h3 style="margin:0 0 12px;font-size:14.5px">Nueva automatización</h3>
+      <div class="campo"><label>Nombre</label><input id="fNombre" placeholder="Venta a crédito: cobro y aviso" required></div>
+      <div class="dos">
+        <div class="campo"><label>Evento que la dispara</label><input id="fTopic" placeholder="venta.credito" required></div>
+        <div class="campo"><label>App de origen</label><select id="fSource"></select></div>
+      </div>
+      <div class="campo"><label>Acciones (una por línea: app.capacidad)</label>
+        <textarea id="fAcciones" placeholder="tareas.crear_tarea&#10;calendario.crear_evento&#10;notificaciones.enviar_aviso"></textarea></div>
+      <div class="acciones-form"><button class="btn pri" type="submit">Crear automatización</button></div>
+    </form>
+  </section>
+
+  <section class="panel" id="p-ia">
+    <form class="crear" id="formIA">
+      <h3 style="margin:0 0 6px;font-size:14.5px">Describe la automatización</h3>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--suave)">
+        La IA propone el flujo con las aplicaciones y capacidades registradas. Nada se activa sin tu autorización.</p>
+      <div class="campo"><textarea id="iaTexto" placeholder="Cuando PediPOS registre una venta a crédito, crea una tarea de cobro, agenda un recordatorio y avisa al responsable"></textarea></div>
+      <div class="acciones-form"><button class="btn pri" type="submit">Proponer</button></div>
+      <div id="iaResultado"></div>
+    </form>
+  </section>
+
+  <section class="panel" id="p-hist">
+    <div id="listaHist"><div class="vacio">Cargando historial…</div></div>
+  </section>
+
+  <section class="panel" id="p-prueba">
+    <form class="crear" id="formPrueba">
+      <h3 style="margin:0 0 12px;font-size:14.5px">Probar una acción entre aplicaciones</h3>
+      <div class="dos">
+        <div class="campo"><label>App que envía</label><select id="pSource"></select></div>
+        <div class="campo"><label>App que recibe</label><select id="pTarget"></select></div>
+      </div>
+      <div class="campo"><label>Capacidad</label><select id="pCap"></select></div>
+      <div class="campo"><label>Datos (JSON)</label><textarea id="pInput">{}</textarea></div>
+      <div class="acciones-form">
+        <button class="btn pri" type="submit">Ejecutar acción</button>
+        <button class="btn" type="button" id="btnEvento">Publicar evento de prueba</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<div class="aviso" id="aviso"></div>
+
+<script src="/bridge.js"></script>
+<script src="/integraciones/app.js"></script>
+</body>
+</html>
