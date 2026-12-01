@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mapa">
+<meta name="application-name" content="Mapa">
+<title>Mapa · Domingo.tech OS</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--azul:#0b4bd6;--tinta:#0f1b2d;--suave:#64748b;--linea:rgba(15,27,45,.09);--fondo:#f6f8fc}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:"Inter","SF Pro Display",-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:var(--fondo);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.app{display:grid;grid-template-columns:300px 1fr;height:100dvh}
+.lado{background:#fff;border-right:1px solid var(--linea);display:flex;flex-direction:column;min-height:0;z-index:5}
+.marca{display:flex;align-items:center;gap:10px;padding:18px 18px 12px}
+.marca img{width:30px;height:30px;border-radius:9px}
+.marca b{font-size:15px;letter-spacing:-.02em}
+.marca small{display:block;font-size:10.5px;color:var(--suave);font-weight:600}
+.mi{display:flex;gap:8px;padding:0 14px 12px}
+.mi button{flex:1;background:var(--azul);color:#fff;border-radius:11px;padding:10px;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.mi button:disabled{opacity:.6}
+.busca{padding:0 14px 10px}
+.busca input{width:100%;border:1px solid var(--linea);border-radius:11px;padding:9px 12px;font:inherit;font-size:13px;background:#fbfcfe}
+.res{border:1px solid var(--linea);border-radius:11px;margin-top:6px;max-height:170px;overflow:auto;background:#fff}
+.res button{display:block;width:100%;text-align:left;padding:8px 11px;font-size:12px;border-bottom:1px solid var(--linea)}
+.res button:last-child{border:0}
+.res button:hover{background:#f1f5fb}
+.res b{display:block;font-size:12.5px}
+.res span{color:var(--suave);font-size:11px}
+h4{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--suave);margin:12px 18px 6px;font-weight:750}
+.lista{flex:1;overflow:auto;padding:0 10px 14px}
+.lugar{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;width:100%;text-align:left}
+.lugar:hover{background:#f1f5fb}
+.lugar .pin{width:28px;height:28px;border-radius:9px;background:#eef4ff;color:#123a8f;display:grid;place-items:center;font-size:13px;flex:0 0 auto}
+.lugar b{display:block;font-size:13px;font-weight:650}
+.lugar span{font-size:11px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:190px}
+.lugar .x{color:#c3ccd9;padding:4px;border-radius:6px;font-size:12px}
+.lugar .x:hover{color:#d33;background:#fdecec}
+.vacio{padding:14px;font-size:12.5px;color:var(--suave);line-height:1.5}
+.cerca{margin:0 12px 12px;background:#eef4ff;border:1px solid #cfe0ff;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.45}
+.cerca b{display:block;font-size:13px;margin-bottom:2px}
+.cerca .fila{display:flex;gap:8px;margin-top:8px}
+.cerca a,.cerca button{flex:1;text-align:center;padding:8px;border-radius:9px;font-weight:700;font-size:12px;text-decoration:none}
+.cerca a{background:var(--azul);color:#fff}
+.cerca button{background:#fff;border:1px solid var(--linea);color:var(--tinta)}
+.mapa{position:relative}
+#mapa{position:absolute;inset:0}
+.barra{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-radius:16px;
+  padding:12px 16px;box-shadow:0 18px 40px -22px rgba(11,26,51,.5);display:flex;align-items:center;gap:14px;z-index:400}
+.barra .icono{width:36px;height:36px;border-radius:11px;background:#eef4ff;display:grid;place-items:center;color:#123a8f;font-size:16px;flex:0 0 auto}
+.barra .txt{flex:1;min-width:0}
+.barra .txt b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra .txt span{font-size:11.5px;color:var(--suave)}
+.barra a{padding:9px 14px;border-radius:10px;background:var(--azul);color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;flex:0 0 auto}
+.aviso{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#0f1b2d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;
+  font-weight:600;opacity:0;transition:.28s;z-index:900;pointer-events:none;max-width:88vw;text-align:center}
+.aviso.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .lado{border-right:0;border-bottom:1px solid var(--linea);max-height:46dvh}
+  .mapa{min-height:54dvh}
+  .barra{left:10px;right:10px;bottom:10px;padding:10px 12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lado">
+    <div class="marca"><img src="./icon-192.png" alt=""><div><b>Mapa</b><small>Servicio de ubicación</small></div></div>
+    <div class="mi">
+      <button id="btnUbica">📍 Mi ubicación</button>
+    </div>
+    <div class="busca">
+      <input id="q" placeholder="Buscar una dirección o lugar…" autocomplete="off">
+      <div class="res" id="res" hidden></div>
+    </div>
+    <h4>Mis lugares</h4>
+    <div class="lista" id="lugares"><div class="vacio">Cargando…</div></div>
+    <div id="cerca"></div>
+  </aside>
+
+  <main class="mapa">
+    <div id="mapa"></div>
+    <div class="barra">
+      <div class="icono">🧭</div>
+      <div class="txt"><b id="proxTitulo">Sin compromisos próximos</b><span id="proxDetalle">El Calendario alimenta esta vista</span></div>
+      <a id="proxRuta" href="#" hidden>Ver ruta</a>
+    </div>
+  </main>
+</div>
+<div class="aviso" id="aviso"></div>
+<script src="https://js.puter.com/v2/"></script>
+<script src="./services.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
