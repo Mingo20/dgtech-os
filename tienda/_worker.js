@@ -1,6 +1,6 @@
-/* DGTech DGTech Tienda en Cloudflare Pages (modo avanzado).
+/* Domingo Domingo Tienda en Cloudflare Pages (modo avanzado).
    Aplicacion independiente en su propio dominio. El backend de datos se reenvia
-   al servicio de DGTech Store y el catalogo se ajusta igual que en el sistema. */
+   al servicio de Domingo Store y el catalogo se ajusta igual que en el sistema. */
 
 const ORIGEN = 'https://tienda-v33.domingoguerra688.workers.dev';
 
@@ -10,17 +10,22 @@ const FUERA = ['planmariposa', 'claseinteractiva'];
 const PROPIAS = [
   {
     slug: 'pedipos',
+    name: 'FlashPOS',
+    category: 'Comercio',
+    developer: 'Domingo',
+    tagline: 'Punto de venta para productos y servicios, con factura electrónica.',
+    description: 'FlashPOS cobra por voz, funciona sin internet y emite factura electrónica e-CF ante la DGII. Sirve para colmados, salones, talleres, restaurantes, consultorios y más: vende productos, servicios o los dos.',
     iconUrl: '/icons/pedipos.png',
-    appUrl: 'https://pedipos.pages.dev/',
-    installUrl: 'https://pedipos.pages.dev/?instalar=1',
-    previewUrl: 'https://pedipos.pages.dev/',
-    downloadUrl: 'https://pedipos.pages.dev/',
+    appUrl: 'https://flashpos.pages.dev/',
+    installUrl: 'https://flashpos.pages.dev/?instalar=1',
+    previewUrl: 'https://flashpos.pages.dev/landing/',
+    downloadUrl: 'https://flashpos.pages.dev/',
   },
   {
     slug: 'planapp',
     name: 'PlanApp',
     category: 'Educación',
-    developer: 'DGTech',
+    developer: 'Domingo',
     tagline: 'Panel docente: planificación, asistencia y boletines.',
     description: 'PlanApp reune la planificacion mensual, la asistencia, las calificaciones y los boletines del docente en un solo panel, alineado al curriculo oficial del Ministerio de Educacion. Se instala y funciona como aplicacion independiente.',
     iconUrl: '/icons/planapp.png',
@@ -43,7 +48,7 @@ const PROPIAS = [
     slug: 'firmabal',
     name: 'FirmAbal',
     category: 'Gestión',
-    developer: 'DGTech',
+    developer: 'Domingo',
     tagline: 'Captura territorial de afiliaciones con lectura de cédula.',
     description: 'FirmAbal digitaliza la captura de afiliaciones en campo: lee la cedula, valida los datos y guarda cada registro aunque no haya internet, para sincronizarlo despues. Funciona como aplicacion instalable en el telefono o la tableta.',
     iconUrl: '/icons/firmabal.png',
@@ -64,11 +69,11 @@ const PROPIAS = [
   },
   {
     slug: 'tienda',
-    name: 'DGTech Tienda',
+    name: 'Domingo Tienda',
     category: 'Comercio',
-    developer: 'DGTech',
-    tagline: 'Toda la tienda de aplicaciones DGTech en su propia app.',
-    description: 'Catalogo completo de aplicaciones DGTech: descubre, instala y actualiza las apps del ecosistema desde un solo lugar. Se instala en Android, iPhone y PC y funciona sin conexion.',
+    developer: 'Domingo',
+    tagline: 'Toda la tienda de aplicaciones Domingo en su propia app.',
+    description: 'Catalogo completo de aplicaciones Domingo: descubre, instala y actualiza las apps del ecosistema desde un solo lugar. Se instala en Android, iPhone y PC y funciona sin conexion.',
     iconUrl: '/icons/tienda.png',
     iconEmoji: '🛍',
     emoji: '🛍',
@@ -87,11 +92,11 @@ const PROPIAS = [
   },
   {
     slug: 'panel',
-    name: 'DGTech Panel',
+    name: 'Domingo Panel',
     category: 'Gestión',
-    developer: 'DGTech',
+    developer: 'Domingo',
     tagline: 'Administra apps, clientes y licencias desde el telefono.',
-    description: 'Panel administrativo de DGTech Store: revisa apps publicadas, clientes, licencias y resumen del negocio. Se instala como aplicacion independiente y funciona sin conexion.',
+    description: 'Panel administrativo de Domingo Store: revisa apps publicadas, clientes, licencias y resumen del negocio. Se instala como aplicacion independiente y funciona sin conexion.',
     iconUrl: '/icons/panel.png',
     iconEmoji: '🎛',
     emoji: '🎛',
@@ -115,7 +120,7 @@ function ficha(app) {
     slug: app.slug,
     name: app.name,
     category: app.category || 'Aplicaciones',
-    developer: 'DGTech',
+    developer: 'Domingo',
     tagline: app.tagline || '',
     description: app.description || '',
     iconUrl: app.iconUrl || null,
