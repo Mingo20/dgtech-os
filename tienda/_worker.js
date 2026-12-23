@@ -10,11 +10,11 @@ const FUERA = ['planmariposa', 'claseinteractiva'];
 const PROPIAS = [
   {
     slug: 'pedipos',
-    name: 'FlashPOS',
+    name: 'FácilPOS',
     category: 'Comercio',
     developer: 'Domingo',
-    tagline: 'Punto de venta para productos y servicios, con factura electrónica.',
-    description: 'FlashPOS cobra por voz, funciona sin internet y emite factura electrónica e-CF ante la DGII. Sirve para colmados, salones, talleres, restaurantes, consultorios y más: vende productos, servicios o los dos.',
+    tagline: 'El punto de venta fácil: catálogo visual, venta rápida y factura electrónica.',
+    description: 'FácilPOS cobra por voz, funciona sin internet y emite factura electrónica e-CF ante la DGII. Sirve para colmados, salones, talleres, restaurantes, consultorios y más: vende productos, servicios o los dos.',
     iconUrl: '/icons/pedipos.png',
     appUrl: 'https://flashpos.pages.dev/',
     installUrl: 'https://flashpos.pages.dev/?instalar=1',
